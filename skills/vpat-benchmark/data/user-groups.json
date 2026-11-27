@@ -1,0 +1,55 @@
+{
+  "$comment": "Who each criterion matters to most. Status per group: 'blocked' if any key criterion is Does Not Support, 'struggles' if any is Partially Supports, 'can use' if all are Supports or Not Applicable, 'unknown' if any key criterion wasn't assessed. Based on W3C WAI 'Diverse Abilities and Barriers' (https://www.w3.org/WAI/people-use-web/abilities-barriers/).",
+  "source": "https://www.w3.org/WAI/people-use-web/abilities-barriers/",
+  "groups": [
+    {
+      "id": "screen-reader",
+      "name": "Screen reader users",
+      "who": "People who are blind or have little vision and hear or read content through a screen reader or braille display.",
+      "situational": "Anyone listening to content while their eyes are busy.",
+      "criteria": ["1.1.1", "1.2.3", "1.2.5", "1.3.1", "1.3.2", "2.1.1", "2.4.1", "2.4.2", "2.4.3", "2.4.4", "2.4.6", "3.3.2", "4.1.2", "4.1.3"]
+    },
+    {
+      "id": "low-vision",
+      "name": "People with low vision",
+      "who": "People who zoom, enlarge text, use high contrast or need strong colour differences.",
+      "situational": "Anyone on a small screen or in bright sunlight.",
+      "criteria": ["1.3.4", "1.4.1", "1.4.3", "1.4.4", "1.4.10", "1.4.11", "1.4.12", "1.4.13", "2.4.7", "2.4.11"]
+    },
+    {
+      "id": "keyboard",
+      "name": "Keyboard and switch users",
+      "who": "People who can't use a mouse and navigate with a keyboard, switch device or voice control.",
+      "situational": "Power users, and anyone with a broken trackpad.",
+      "criteria": ["2.1.1", "2.1.2", "2.1.4", "2.4.1", "2.4.3", "2.4.7", "2.4.11", "4.1.2"]
+    },
+    {
+      "id": "dexterity",
+      "name": "People with limited dexterity",
+      "who": "People with tremors, limited reach or strength who find small targets, drags and gestures hard.",
+      "situational": "Anyone using a phone one-handed or on the move.",
+      "criteria": ["2.2.1", "2.5.1", "2.5.2", "2.5.3", "2.5.4", "2.5.7", "2.5.8"]
+    },
+    {
+      "id": "deaf",
+      "name": "Deaf and hard of hearing people",
+      "who": "People who rely on captions and transcripts for audio content.",
+      "situational": "Anyone in a noisy office or a quiet library.",
+      "criteria": ["1.2.1", "1.2.2", "1.2.4"]
+    },
+    {
+      "id": "cognitive",
+      "name": "People with cognitive or learning disabilities",
+      "who": "People who benefit from predictable layouts, clear errors, enough time and no memory tests.",
+      "situational": "Anyone tired, stressed or using the product in a second language.",
+      "criteria": ["1.3.5", "2.2.1", "2.4.2", "2.4.6", "3.2.1", "3.2.2", "3.2.3", "3.2.4", "3.2.6", "3.3.1", "3.3.3", "3.3.4", "3.3.7", "3.3.8"]
+    },
+    {
+      "id": "seizures",
+      "name": "People with seizure and vestibular disorders",
+      "who": "People affected by flashing, flickering or unexpected motion.",
+      "situational": "Anyone who finds constant movement distracting.",
+      "criteria": ["2.2.2", "2.3.1"]
+    }
+  ]
+}

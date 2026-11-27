@@ -1,0 +1,101 @@
+{
+  "$comment": "Laws and procurement rules by jurisdiction. Exposure: 'high' if any criterion in 'standardWcag' at A/AA is Does Not Support, 'medium' if any is Partially Supports, 'lower' otherwise. penalties.verified = false means the summary has NOT been checked against the official source yet; the report shows it as unverified. NOT legal advice.",
+  "lastReviewed": null,
+  "jurisdictions": [
+    {
+      "id": "eu",
+      "name": "European Union",
+      "standardWcag": "2.1",
+      "laws": [
+        {
+          "name": "European Accessibility Act (Directive (EU) 2019/882)",
+          "appliesTo": "Products and services sold to consumers in the EU, including e-commerce and banking services, from 28 June 2025.",
+          "source": "https://eur-lex.europa.eu/eli/dir/2019/882/oj"
+        },
+        {
+          "name": "Web Accessibility Directive (Directive (EU) 2016/2102)",
+          "appliesTo": "Public sector websites and apps, and in practice the software public bodies buy.",
+          "source": "https://eur-lex.europa.eu/eli/dir/2016/2102/oj"
+        }
+      ],
+      "consequences": ["Fines and enforcement set by each member state", "Products can be withdrawn from the market", "Exclusion from public tenders that require EN 301 549"],
+      "penalties": { "summary": "The Act requires penalties to be effective, proportionate and dissuasive; amounts vary by member state.", "verified": false }
+    },
+    {
+      "id": "us",
+      "name": "United States",
+      "standardWcag": "2.1",
+      "laws": [
+        {
+          "name": "Americans with Disabilities Act, Title III",
+          "appliesTo": "Businesses open to the public; courts have applied it to websites and apps.",
+          "source": "https://www.ada.gov/topics/title-iii/"
+        },
+        {
+          "name": "ADA Title II web rule",
+          "appliesTo": "State and local government websites and apps, and so the software they buy (WCAG 2.1 AA).",
+          "source": "https://www.ada.gov/resources/2024-03-08-web-rule/"
+        },
+        {
+          "name": "Section 508 of the Rehabilitation Act",
+          "appliesTo": "Technology bought or used by federal agencies.",
+          "source": "https://www.section508.gov/"
+        }
+      ],
+      "consequences": ["Private lawsuits and settlements, often with legal fees", "Department of Justice enforcement", "Ineligibility for federal and state contracts"],
+      "penalties": { "summary": "Private Title III claims usually seek changes plus legal fees; the Department of Justice can seek civil penalties.", "verified": false }
+    },
+    {
+      "id": "uk",
+      "name": "United Kingdom",
+      "standardWcag": "2.2",
+      "laws": [
+        {
+          "name": "Equality Act 2010",
+          "appliesTo": "Service providers and employers, who must make reasonable adjustments for disabled people.",
+          "source": "https://www.legislation.gov.uk/ukpga/2010/15/contents"
+        },
+        {
+          "name": "Public Sector Bodies Accessibility Regulations 2018",
+          "appliesTo": "Public sector websites and apps, and in practice the software public bodies buy (WCAG 2.2 AA).",
+          "source": "https://www.gov.uk/guidance/accessibility-requirements-for-public-sector-websites-and-apps"
+        }
+      ],
+      "consequences": ["Discrimination claims in the courts", "Enforcement by the Equality and Human Rights Commission", "Exclusion from public sector procurement"],
+      "penalties": { "summary": "Claims can lead to compensation and orders to make changes.", "verified": false }
+    },
+    {
+      "id": "ca",
+      "name": "Canada",
+      "standardWcag": "2.1",
+      "laws": [
+        {
+          "name": "Accessible Canada Act",
+          "appliesTo": "Federally regulated organisations, such as banks, telecoms and federal government.",
+          "source": "https://laws-lois.justice.gc.ca/eng/acts/A-0.6/"
+        },
+        {
+          "name": "Accessibility for Ontarians with Disabilities Act (AODA)",
+          "appliesTo": "Public sector and larger private organisations in Ontario.",
+          "source": "https://www.ontario.ca/laws/statute/05a11"
+        }
+      ],
+      "consequences": ["Administrative monetary penalties", "Compliance orders"],
+      "penalties": { "summary": "Both laws allow administrative monetary penalties; amounts to be confirmed from the official sources.", "verified": false }
+    },
+    {
+      "id": "au",
+      "name": "Australia",
+      "standardWcag": "2.1",
+      "laws": [
+        {
+          "name": "Disability Discrimination Act 1992",
+          "appliesTo": "Organisations providing goods, services or information, including online.",
+          "source": "https://www.legislation.gov.au/C2004A04426/latest/text"
+        }
+      ],
+      "consequences": ["Complaints to the Australian Human Rights Commission", "Federal Court claims"],
+      "penalties": { "summary": "Complaints may be conciliated or taken to court, which can order changes and compensation.", "verified": false }
+    }
+  ]
+}

@@ -1,0 +1,646 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Accessibility benchmark</title>
+<style>
+  /* Tokens. Light by default, dark via the OS or the theme toggle.
+     Text contrast: ink ≥ 16:1, muted ≥ 7:1, accent ≥ 7:1 on the page background. */
+  :root {
+    --bg: #ffffff; --surface: #f6f6f8; --ink: #111114; --muted: #50505a; --rule: #e1e1e6;
+    --accent: #2b3fd6; --accent-tint: #eceefc; --on-accent: #ffffff;
+    --s-bg: #e2f3e6; --s-ink: #14532d;
+    --ps-bg: #fbf0d3; --ps-ink: #6b3a0b;
+    --dns-bg: #fbe2df; --dns-ink: #7f1d1d;
+    --na-bg: #ececf0; --na-ink: #3f3f46;
+    --radius: 10px;
+    --font: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #0d0d10; --surface: #17171c; --ink: #f1f1f4; --muted: #a8a8b3; --rule: #2b2b33;
+      --accent: #8e9bff; --accent-tint: #1d2047; --on-accent: #0d0d10;
+      --s-bg: #12301c; --s-ink: #a7e8b8;
+      --ps-bg: #3a2d0c; --ps-ink: #f7d88a;
+      --dns-bg: #3d1414; --dns-ink: #ffb4ab;
+      --na-bg: #26262d; --na-ink: #c9c9d2;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #0d0d10; --surface: #17171c; --ink: #f1f1f4; --muted: #a8a8b3; --rule: #2b2b33;
+    --accent: #8e9bff; --accent-tint: #1d2047; --on-accent: #0d0d10;
+    --s-bg: #12301c; --s-ink: #a7e8b8;
+    --ps-bg: #3a2d0c; --ps-ink: #f7d88a;
+    --dns-bg: #3d1414; --dns-ink: #ffb4ab;
+    --na-bg: #26262d; --na-ink: #c9c9d2;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 400 1rem/1.55 var(--font); }
+  a { color: inherit; text-decoration-color: var(--accent); text-underline-offset: .2em; }
+  :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
+  .visually-hidden { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .skip { position: absolute; left: 1rem; top: -10rem; padding: .6rem 1rem; background: var(--ink); color: var(--bg); z-index: 20; font-weight: 600; }
+  .skip:focus { top: 1rem; }
+
+  .wrap { max-width: 78rem; margin: 0 auto; padding: 0 1rem; }
+  header.top { padding: 2rem 0 1rem; border-bottom: 1px solid var(--rule); }
+  .top-row { display: flex; gap: 1rem; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; }
+  .eyebrow { margin: 0; font-size: .8125rem; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+  h1 { margin: .25rem 0 .25rem; font-size: clamp(1.6rem, 1.2rem + 1.6vw, 2.3rem); line-height: 1.15; letter-spacing: -.02em; }
+  .meta { margin: 0; color: var(--muted); font-size: .9375rem; }
+  h2 { font-size: 1.25rem; margin: 0 0 .5rem; letter-spacing: -.01em; }
+  h3 { font-size: 1.0625rem; margin: 0 0 .25rem; }
+  p { margin: 0 0 .75rem; }
+
+  button, .btn { font: inherit; }
+  .btn { display: inline-flex; align-items: center; gap: .4rem; min-height: 44px; padding: .5rem .9rem; border: 1px solid var(--rule); border-radius: 8px; background: var(--bg); color: var(--ink); cursor: pointer; }
+  .btn:hover { border-color: var(--muted); }
+
+  .banner { margin: 1rem 0 0; padding: .75rem 1rem; border-radius: var(--radius); background: var(--ps-bg); color: var(--ps-ink); }
+
+  /* Summary strip */
+  .summary { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(15rem, 100%), 1fr)); gap: .75rem; margin: 1.25rem 0; }
+  .card { background: var(--surface); border: 1px solid var(--rule); border-radius: var(--radius); padding: 1rem; }
+  .card .label { font-size: .8125rem; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin: 0; }
+  .card .big { font-size: 1.6rem; font-weight: 700; letter-spacing: -.02em; margin: .2rem 0 0; }
+  .card .sub { margin: .1rem 0 0; color: var(--muted); font-size: .9375rem; }
+  .delta { color: var(--s-ink); background: var(--s-bg); font-size: .8125rem; font-weight: 600; padding: .05rem .45rem; border-radius: 999px; margin-left: .35rem; vertical-align: middle; }
+
+  /* Layout: actions beside the lenses on wide screens */
+  .layout { display: grid; gap: 1.5rem; grid-template-columns: minmax(0, 1fr); padding-bottom: 3rem; }
+  .layout > *, .grid > *, .summary > * { min-width: 0; }
+  .action .tags, .card, td, th { overflow-wrap: anywhere; }
+  @media (min-width: 64rem) { .layout { grid-template-columns: 24rem 1fr; align-items: start; } .actions { position: sticky; top: 1rem; max-height: calc(100vh - 2rem); overflow: auto; } }
+
+  .actions { background: var(--surface); border: 1px solid var(--rule); border-radius: var(--radius); padding: 1rem; }
+  .actions-head { display: flex; justify-content: space-between; align-items: center; gap: .5rem; }
+  .actions ol { list-style: none; margin: .75rem 0 0; padding: 0; }
+  .action { border-top: 1px solid var(--rule); padding: .75rem 0; }
+  .action-row { display: grid; grid-template-columns: auto auto minmax(0, 1fr); gap: .25rem .6rem; align-items: start; }
+  .action .title { cursor: pointer; }
+  .action input { width: 1.25rem; height: 1.25rem; margin: .15rem 0 0; accent-color: var(--accent); }
+  .num { display: inline-grid; place-items: center; min-width: 1.6rem; height: 1.6rem; border-radius: 50%; border: 1.5px solid var(--accent); color: var(--accent); font-size: .8125rem; font-weight: 700; }
+  .action.is-on .num { background: var(--accent); color: var(--on-accent); }
+  .action .title { font-weight: 600; }
+  .action .tags { grid-column: 3; color: var(--muted); font-size: .875rem; }
+  .action .detail { display: block; margin-top: .2rem; }
+  .quadrant-tag { font-weight: 600; color: var(--ink); }
+  details.done { margin-top: .75rem; color: var(--muted); font-size: .9375rem; }
+  details.done summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; }
+
+  /* Tabs */
+  [role="tablist"] { display: flex; flex-wrap: wrap; gap: 0 .25rem; border-bottom: 1px solid var(--rule); }
+  [role="tab"] { appearance: none; border: 0; background: none; color: var(--muted); font-weight: 600; padding: .75rem .9rem; min-height: 44px; border-bottom: 3px solid transparent; cursor: pointer; white-space: nowrap; }
+  [role="tab"][aria-selected="true"] { color: var(--ink); border-bottom-color: var(--accent); }
+  [role="tabpanel"] { padding-top: 1.25rem; }
+  [role="tabpanel"][hidden] { display: none; }
+  .lede { color: var(--muted); max-width: 46rem; }
+
+  /* Pills: text always says the rating; colour is a second cue */
+  .pill { display: inline-block; padding: .1rem .5rem; border-radius: 999px; font-size: .8125rem; font-weight: 600; white-space: nowrap; }
+  .pill.S { background: var(--s-bg); color: var(--s-ink); }
+  .pill.PS { background: var(--ps-bg); color: var(--ps-ink); }
+  .pill.DNS { background: var(--dns-bg); color: var(--dns-ink); }
+  .pill.NA, .pill.NE, .pill.none { background: var(--na-bg); color: var(--na-ink); }
+  .pill.changed { outline: 2px solid var(--accent); outline-offset: 1px; }
+
+  /* Tables */
+  .table-wrap { overflow: auto; border: 1px solid var(--rule); border-radius: var(--radius); max-height: 75vh; }
+  table { border-collapse: separate; border-spacing: 0; width: 100%; font-size: .9375rem; }
+  caption { text-align: left; padding: .75rem; font-weight: 600; }
+  th, td { padding: .5rem .75rem; border-bottom: 1px solid var(--rule); text-align: left; vertical-align: top; background: var(--bg); }
+  thead th { position: sticky; top: 0; z-index: 2; background: var(--surface); font-size: .875rem; }
+  .compare th[scope="row"] { position: sticky; left: 0; z-index: 1; background: var(--surface); min-width: 14rem; }
+  .compare thead th:first-child { left: 0; z-index: 3; }
+  .compare td.you, .compare th.you { background: var(--accent-tint); }
+  .group-row th { background: var(--surface); font-size: .8125rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+
+  /* Lists of cards */
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(17rem, 100%), 1fr)); gap: .75rem; }
+  .status { display: inline-flex; align-items: center; gap: .35rem; font-weight: 600; font-size: .875rem; padding: .1rem .55rem; border-radius: 999px; }
+  .status::before { content: ""; width: .55rem; height: .55rem; border-radius: 50%; background: currentColor; }
+  .status.good { background: var(--s-bg); color: var(--s-ink); }
+  .status.warn { background: var(--ps-bg); color: var(--ps-ink); }
+  .status.bad { background: var(--dns-bg); color: var(--dns-ink); }
+  .status.unknown { background: var(--na-bg); color: var(--na-ink); }
+  .status.bad::before { border-radius: 1px; }
+  .status.warn::before { clip-path: polygon(50% 0, 100% 100%, 0 100%); border-radius: 0; }
+  .small { font-size: .875rem; color: var(--muted); }
+  ul.checks { list-style: none; padding: 0; margin: .5rem 0 0; font-size: .9375rem; }
+  ul.checks li { display: grid; grid-template-columns: 1.25rem 1fr; gap: .4rem; padding: .2rem 0; }
+  ul.barriers { list-style: none; padding: 0; margin: .4rem 0 0; font-size: .9375rem; }
+  ul.barriers li { display: flex; flex-wrap: wrap; align-items: baseline; gap: .25rem .5rem; padding: .2rem 0; }
+  #theme-toggle[aria-pressed="true"] { border-color: var(--accent); }
+  #theme-toggle[aria-pressed="true"]::before { content: "✓"; color: var(--accent); font-weight: 700; }
+  .ok { color: var(--s-ink); font-weight: 700; }
+  .no { color: var(--dns-ink); font-weight: 700; }
+  .was { color: var(--muted); font-size: .8125rem; }
+  .unverified { display: inline-block; font-size: .75rem; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; color: var(--ps-ink); background: var(--ps-bg); padding: .05rem .4rem; border-radius: 4px; margin-left: .35rem; }
+  section.block { margin-bottom: 2rem; }
+
+  /* Quadrant */
+  .quad { max-width: 46rem; }
+  .quad svg { width: 100%; height: auto; display: block; }
+  .quad .dot { cursor: pointer; }
+
+  footer.disclaimer { border-top: 1px solid var(--rule); padding: 1.5rem 0 3rem; color: var(--muted); font-size: .9375rem; }
+
+  @media (prefers-reduced-motion: no-preference) { .action, .pill, .status { transition: background-color .2s, color .2s; } }
+  @media print {
+    .skip, [role="tablist"], .actions-head button, #theme-toggle, details.done { display: none !important; }
+    [role="tabpanel"][hidden] { display: block !important; }
+    .layout { display: block; } .actions { position: static; max-height: none; }
+    .table-wrap { max-height: none; overflow: visible; }
+    thead th, .compare th[scope="row"] { position: static; }
+  }
+</style>
+</head>
+<body>
+<a class="skip" href="#lenses">Skip to the results</a>
+
+<header class="top">
+  <div class="wrap">
+    <div class="top-row">
+      <div>
+        <p class="eyebrow">Accessibility benchmark</p>
+        <h1 id="title">Loading…</h1>
+        <p class="meta" id="meta"></p>
+      </div>
+      <button class="btn" type="button" id="theme-toggle" aria-pressed="false">Dark theme</button>
+    </div>
+    <div id="banner"></div>
+  </div>
+</header>
+
+<main class="wrap">
+  <section aria-labelledby="summary-h"><h2 class="visually-hidden" id="summary-h">Summary</h2><div class="summary" id="summary"></div></section>
+  <p class="visually-hidden" id="announcer" aria-live="polite"></p>
+
+  <div class="layout">
+    <aside class="actions" aria-labelledby="actions-title">
+      <div class="actions-head">
+        <h2 id="actions-title">Things you could do to improve</h2>
+        <button class="btn" type="button" id="reset">Reset</button>
+      </div>
+      <p class="small">Tick an improvement to see how it changes your position, who can use your product and your exposure. Sorted with the best value for effort first.</p>
+      <ol id="action-list"></ol>
+      <details class="done" id="done-wrap"><summary id="done-summary">Already met</summary><ul id="done-list"></ul></details>
+    </aside>
+
+    <div id="lenses" tabindex="-1">
+      <div role="tablist" aria-label="Perspectives">
+        <button role="tab" id="tab-business" aria-controls="panel-business" aria-selected="true">Business value</button>
+        <button role="tab" id="tab-users" aria-controls="panel-users" aria-selected="false" tabindex="-1">User value</button>
+        <button role="tab" id="tab-risk" aria-controls="panel-risk" aria-selected="false" tabindex="-1">Business risk</button>
+        <button role="tab" id="tab-compare" aria-controls="panel-compare" aria-selected="false" tabindex="-1">Comparison</button>
+        <button role="tab" id="tab-about" aria-controls="panel-about" aria-selected="false" tabindex="-1">About the data</button>
+      </div>
+
+      <section role="tabpanel" id="panel-business" aria-labelledby="tab-business" tabindex="0">
+        <p class="lede">Which markets you can credibly bid in, how you compare with competitors, and which improvements are worth doing first.</p>
+        <section class="block" aria-labelledby="markets-h"><h2 id="markets-h">Markets in reach</h2><div class="grid" id="markets"></div></section>
+        <section class="block" aria-labelledby="quad-h"><h2 id="quad-h">Value for effort</h2><div id="quad"></div></section>
+        <section class="block" aria-labelledby="position-h"><h2 id="position-h">Position against competitors</h2><div id="position"></div></section>
+      </section>
+
+      <section role="tabpanel" id="panel-users" aria-labelledby="tab-users" tabindex="0" hidden>
+        <p class="lede">Who can use your product today, and who each improvement helps. Status is based on the criteria that matter most to each group.</p>
+        <div class="grid" id="groups"></div>
+      </section>
+
+      <section role="tabpanel" id="panel-risk" aria-labelledby="tab-risk" tabindex="0" hidden>
+        <p class="lede">What not acting could mean where you sell. Exposure reflects remaining gaps against the standard each jurisdiction uses. <strong>This is not legal advice</strong>: involve your legal or compliance team.</p>
+        <div class="grid" id="risk"></div>
+      </section>
+
+      <section role="tabpanel" id="panel-compare" aria-labelledby="tab-compare" tabindex="0" hidden>
+        <p class="lede">Every WCAG Level A and AA criterion, as each vendor rates itself. A dash means not assessed (for example a WCAG 2.2 criterion in an older report), never a failure. Ratings you've improved with ticked actions are outlined.</p>
+        <div id="compare"></div>
+      </section>
+
+      <section role="tabpanel" id="panel-about" aria-labelledby="tab-about" tabindex="0" hidden>
+        <div id="about"></div>
+      </section>
+    </div>
+  </div>
+</main>
+
+<footer class="disclaimer wrap" id="disclaimer"></footer>
+
+<script id="report-data" type="application/json">{"today":"2026-11-27","run":{"id":"example-northwind","demo":true,"generated":"2026-11-27","product":{"name":"Northwind Analytics","url":"https://example.com","category":"Investigative data analytics","summary":"A made-up data analytics platform used to show how the report works."},"own":{"source":"acr","product":"Northwind platform (all 13 areas)","acr":{"edition":"WCAG","templateVersion":"2.5","wcagVersion":"2.2","date":"2025-09-01","auditor":"Self-assessed","scope":"Full application, 13 areas tested separately"},"ratings":{"1.1.1":"S","1.2.1":"NA","1.2.2":"NA","1.2.3":"NA","1.2.4":"NA","1.2.5":"NA","1.3.1":"DNS","1.3.2":"PS","1.3.3":"S","1.3.4":"S","1.3.5":"S","1.4.1":"S","1.4.2":"S","1.4.3":"S","1.4.4":"S","1.4.5":"S","1.4.10":"PS","1.4.11":"DNS","1.4.12":"PS","1.4.13":"S","2.1.1":"DNS","2.1.2":"PS","2.1.4":"PS","2.2.1":"S","2.2.2":"S","2.3.1":"S","2.4.1":"S","2.4.2":"S","2.4.3":"S","2.4.4":"S","2.4.5":"S","2.4.6":"S","2.4.7":"PS","2.4.11":"PS","2.5.1":"PS","2.5.2":"S","2.5.3":"S","2.5.4":"S","2.5.7":"S","2.5.8":"DNS","3.1.1":"S","3.1.2":"PS","3.2.1":"PS","3.2.2":"PS","3.2.3":"S","3.2.4":"S","3.2.6":"S","3.3.1":"S","3.3.2":"S","3.3.3":"S","3.3.4":"S","3.3.7":"PS","3.3.8":"S","4.1.2":"DNS","4.1.3":"PS"}},"competitors":[{"name":"Contoso Insight","product":"Contoso design system components","acr":{"edition":"INT","templateVersion":"2.5","wcagVersion":"2.2","date":"2026-03-01","auditor":"Independent auditor","scope":"Component library only","source":"https://example.com/contoso-acr.pdf","retrieved":"2026-11-27"},"ratings":{"1.1.1":"PS","1.2.1":"S","1.2.2":"NA","1.2.3":"NA","1.2.4":"S","1.2.5":"S","1.3.1":"S","1.3.2":"S","1.3.3":"S","1.3.4":"S","1.3.5":"S","1.4.1":"S","1.4.2":"S","1.4.3":"S","1.4.4":"S","1.4.5":"PS","1.4.10":"PS","1.4.11":"S","1.4.12":"S","1.4.13":"S","2.1.1":"S","2.1.2":"S","2.1.4":"S","2.2.1":"S","2.2.2":"S","2.3.1":"PS","2.4.1":"S","2.4.2":"S","2.4.3":"S","2.4.4":"S","2.4.5":"S","2.4.6":"S","2.4.7":"S","2.4.11":"PS","2.5.1":"S","2.5.2":"S","2.5.3":"PS","2.5.4":"PS","2.5.7":"PS","2.5.8":"PS","3.1.1":"PS","3.1.2":"PS","3.2.1":"S","3.2.2":"PS","3.2.3":"PS","3.2.4":"S","3.2.6":"PS","3.3.1":"S","3.3.2":"S","3.3.3":"S","3.3.4":"S","3.3.7":"PS","3.3.8":"S","4.1.2":"PS","4.1.3":"S"}},{"name":"Fabrikam Data","product":"Fabrikam Cloud","acr":{"edition":"508","templateVersion":"2.4","wcagVersion":"2.0","date":"2023-05-01","auditor":"Self-assessed","scope":"Web application","source":"https://example.com/fabrikam-vpat.pdf","retrieved":"2026-11-27"},"ratings":{"1.1.1":"S","1.2.1":"S","1.2.2":"NA","1.2.3":"S","1.2.4":"S","1.2.5":"NA","1.3.1":"S","1.3.2":"PS","1.3.3":"S","1.4.1":"S","1.4.2":"DNS","1.4.3":"S","1.4.4":"PS","1.4.5":"S","2.1.1":"PS","2.1.2":"S","2.2.1":"PS","2.2.2":"PS","2.3.1":"PS","2.4.1":"PS","2.4.2":"PS","2.4.3":"S","2.4.4":"PS","2.4.5":"PS","2.4.6":"S","2.4.7":"S","3.1.1":"PS","3.1.2":"S","3.2.1":"PS","3.2.2":"PS","3.2.3":"PS","3.2.4":"DNS","3.3.1":"S","3.3.2":"PS","3.3.3":"S","3.3.4":"DNS","4.1.1":"PS","4.1.2":"S"}},{"name":"Litware Graph","product":"Litware Graph Explorer","acr":{"edition":"WCAG","templateVersion":"2.5","wcagVersion":"2.1","date":"2025-01-01","auditor":"Self-assessed","scope":"Explorer and admin console","source":"https://example.com/litware-acr.html","retrieved":"2026-11-27","format":"non-standard"},"ratings":{"1.1.1":"S","1.2.1":"NA","1.2.2":"NA","1.2.3":"NA","1.2.4":"NA","1.2.5":"NA","1.3.1":"DNS","1.3.2":"DNS","1.3.3":"DNS","1.3.4":"S","1.3.5":"PS","1.4.1":"S","1.4.2":"S","1.4.3":"S","1.4.4":"S","1.4.5":"DNS","1.4.10":"DNS","1.4.11":"DNS","1.4.12":"DNS","1.4.13":"S","2.1.1":"S","2.1.2":"PS","2.1.4":"DNS","2.2.1":"DNS","2.2.2":"DNS","2.3.1":"S","2.4.1":"PS","2.4.2":"PS","2.4.3":"PS","2.4.4":"S","2.4.5":"PS","2.4.6":"S","2.4.7":"DNS","2.5.1":"DNS","2.5.2":"PS","2.5.3":"S","2.5.4":"DNS","3.1.1":"PS","3.1.2":"DNS","3.2.1":"DNS","3.2.2":"PS","3.2.3":"PS","3.2.4":"PS","3.3.1":"PS","3.3.2":"S","3.3.3":"S","3.3.4":"DNS","4.1.1":"S","4.1.2":"S","4.1.3":"PS"}},{"name":"Adventure Works BI","product":"AW Dashboards","acr":{"edition":"EU","templateVersion":"2.5","wcagVersion":"2.1","date":"2026-06-01","auditor":"Self-assessed","scope":"Dashboards and reports","source":"https://example.com/aw-acr.pdf","retrieved":"2026-11-27"},"ratings":{"1.1.1":"PS","1.2.1":"S","1.2.2":"S","1.2.3":"S","1.2.4":"S","1.2.5":"S","1.3.1":"S","1.3.2":"S","1.3.3":"PS","1.3.4":"PS","1.3.5":"PS","1.4.1":"S","1.4.2":"S","1.4.3":"S","1.4.4":"S","1.4.5":"S","1.4.10":"S","1.4.11":"S","1.4.12":"S","1.4.13":"PS","2.1.1":"PS","2.1.2":"S","2.1.4":"PS","2.2.1":"S","2.2.2":"PS","2.3.1":"S","2.4.1":"S","2.4.2":"PS","2.4.3":"S","2.4.4":"S","2.4.5":"PS","2.4.6":"PS","2.4.7":"S","2.5.1":"PS","2.5.2":"S","2.5.3":"PS","2.5.4":"S","3.1.1":"PS","3.1.2":"PS","3.2.1":"PS","3.2.2":"PS","3.2.3":"S","3.2.4":"S","3.3.1":"S","3.3.2":"S","3.3.3":"S","3.3.4":"S","4.1.1":"PS","4.1.2":"S","4.1.3":"PS"}}],"noAcr":[{"name":"Tailspin Signals","url":"https://example.com/tailspin/trust","notes":"Trust page says reports are available on request"},{"name":"Wingtip Detect","url":"https://example.com/wingtip","notes":"No accessibility information found"}],"markets":["us-federal","us-state-local","eu-public","uk-public","regulated-enterprise","enterprise-general"],"jurisdictions":["eu","us","uk","ca"]},"criteria":[{"id":"1.1.1","name":"Non-text Content","level":"A","since":"2.0"},{"id":"1.2.1","name":"Audio-only and Video-only (Prerecorded)","level":"A","since":"2.0"},{"id":"1.2.2","name":"Captions (Prerecorded)","level":"A","since":"2.0"},{"id":"1.2.3","name":"Audio Description or Media Alternative (Prerecorded)","level":"A","since":"2.0"},{"id":"1.2.4","name":"Captions (Live)","level":"AA","since":"2.0"},{"id":"1.2.5","name":"Audio Description (Prerecorded)","level":"AA","since":"2.0"},{"id":"1.3.1","name":"Info and Relationships","level":"A","since":"2.0"},{"id":"1.3.2","name":"Meaningful Sequence","level":"A","since":"2.0"},{"id":"1.3.3","name":"Sensory Characteristics","level":"A","since":"2.0"},{"id":"1.3.4","name":"Orientation","level":"AA","since":"2.1"},{"id":"1.3.5","name":"Identify Input Purpose","level":"AA","since":"2.1"},{"id":"1.4.1","name":"Use of Color","level":"A","since":"2.0"},{"id":"1.4.2","name":"Audio Control","level":"A","since":"2.0"},{"id":"1.4.3","name":"Contrast (Minimum)","level":"AA","since":"2.0"},{"id":"1.4.4","name":"Resize Text","level":"AA","since":"2.0"},{"id":"1.4.5","name":"Images of Text","level":"AA","since":"2.0"},{"id":"1.4.10","name":"Reflow","level":"AA","since":"2.1"},{"id":"1.4.11","name":"Non-text Contrast","level":"AA","since":"2.1"},{"id":"1.4.12","name":"Text Spacing","level":"AA","since":"2.1"},{"id":"1.4.13","name":"Content on Hover or Focus","level":"AA","since":"2.1"},{"id":"2.1.1","name":"Keyboard","level":"A","since":"2.0"},{"id":"2.1.2","name":"No Keyboard Trap","level":"A","since":"2.0"},{"id":"2.1.4","name":"Character Key Shortcuts","level":"A","since":"2.1"},{"id":"2.2.1","name":"Timing Adjustable","level":"A","since":"2.0"},{"id":"2.2.2","name":"Pause, Stop, Hide","level":"A","since":"2.0"},{"id":"2.3.1","name":"Three Flashes or Below Threshold","level":"A","since":"2.0"},{"id":"2.4.1","name":"Bypass Blocks","level":"A","since":"2.0"},{"id":"2.4.2","name":"Page Titled","level":"A","since":"2.0"},{"id":"2.4.3","name":"Focus Order","level":"A","since":"2.0"},{"id":"2.4.4","name":"Link Purpose (In Context)","level":"A","since":"2.0"},{"id":"2.4.5","name":"Multiple Ways","level":"AA","since":"2.0"},{"id":"2.4.6","name":"Headings and Labels","level":"AA","since":"2.0"},{"id":"2.4.7","name":"Focus Visible","level":"AA","since":"2.0"},{"id":"2.4.11","name":"Focus Not Obscured (Minimum)","level":"AA","since":"2.2"},{"id":"2.5.1","name":"Pointer Gestures","level":"A","since":"2.1"},{"id":"2.5.2","name":"Pointer Cancellation","level":"A","since":"2.1"},{"id":"2.5.3","name":"Label in Name","level":"A","since":"2.1"},{"id":"2.5.4","name":"Motion Actuation","level":"A","since":"2.1"},{"id":"2.5.7","name":"Dragging Movements","level":"AA","since":"2.2"},{"id":"2.5.8","name":"Target Size (Minimum)","level":"AA","since":"2.2"},{"id":"3.1.1","name":"Language of Page","level":"A","since":"2.0"},{"id":"3.1.2","name":"Language of Parts","level":"AA","since":"2.0"},{"id":"3.2.1","name":"On Focus","level":"A","since":"2.0"},{"id":"3.2.2","name":"On Input","level":"A","since":"2.0"},{"id":"3.2.3","name":"Consistent Navigation","level":"AA","since":"2.0"},{"id":"3.2.4","name":"Consistent Identification","level":"AA","since":"2.0"},{"id":"3.2.6","name":"Consistent Help","level":"A","since":"2.2"},{"id":"3.3.1","name":"Error Identification","level":"A","since":"2.0"},{"id":"3.3.2","name":"Labels or Instructions","level":"A","since":"2.0"},{"id":"3.3.3","name":"Error Suggestion","level":"AA","since":"2.0"},{"id":"3.3.4","name":"Error Prevention (Legal, Financial, Data)","level":"AA","since":"2.0"},{"id":"3.3.7","name":"Redundant Entry","level":"A","since":"2.2"},{"id":"3.3.8","name":"Accessible Authentication (Minimum)","level":"AA","since":"2.2"},{"id":"4.1.1","name":"Parsing","level":"A","since":"2.0","removed":"2.2"},{"id":"4.1.2","name":"Name, Role, Value","level":"A","since":"2.0"},{"id":"4.1.3","name":"Status Messages","level":"AA","since":"2.1"}],"actions":[{"id":"target-size","title":"Give icon buttons and small controls a 24 × 24 px minimum target","detail":"Usually a CSS change: a minimum height and width on icon buttons, or enough spacing around them.","effort":1,"kind":"code","effects":[{"criterion":"2.5.8","to":"S"}]},{"id":"focus-indicator","title":"Add a clear, high-contrast focus indicator to every control","detail":"A visible outline of at least 3:1 contrast that is never hidden behind sticky headers or panels.","effort":1,"kind":"design","effects":[{"criterion":"2.4.7","to":"S"},{"criterion":"2.4.11","to":"S"},{"criterion":"1.4.11","step":1}]},{"id":"text-contrast","title":"Raise text colour contrast to at least 4.5:1","detail":"Update colour tokens for body text, placeholders and disabled-looking but active text.","effort":1,"kind":"design","effects":[{"criterion":"1.4.3","to":"S"}]},{"id":"non-text-contrast","title":"Give borders, icons and chart elements 3:1 contrast","detail":"Input borders, icons that carry meaning, and chart lines or segments need 3:1 against their background.","effort":2,"kind":"design","effects":[{"criterion":"1.4.11","to":"S"},{"criterion":"1.4.1","step":1}]},{"id":"accessible-names","title":"Give every form field and icon button an accessible name","detail":"Visible labels tied to their fields, and names for icon-only buttons that include any visible text.","effort":2,"kind":"code","effects":[{"criterion":"4.1.2","step":1},{"criterion":"3.3.2","to":"S"},{"criterion":"2.5.3","to":"S"},{"criterion":"1.1.1","step":1}]},{"id":"semantic-structure","title":"Use real headings, lists, landmarks and a skip link","detail":"Structure that screen readers can navigate: one h1, ordered headings, landmark regions and a way to skip repeated navigation.","effort":2,"kind":"code","effects":[{"criterion":"1.3.1","step":1},{"criterion":"2.4.1","to":"S"},{"criterion":"2.4.6","to":"S"}]},{"id":"keyboard-widgets","title":"Make custom widgets fully keyboard operable","detail":"Menus, grids, trees, graphs and dialogs follow the ARIA Authoring Practices keyboard patterns, with no traps and a logical focus order.","effort":3,"kind":"code","effects":[{"criterion":"2.1.1","to":"S"},{"criterion":"2.1.2","to":"S"},{"criterion":"2.4.3","to":"S"},{"criterion":"4.1.2","step":1}]},{"id":"data-tables","title":"Mark up data tables with real headers and captions","detail":"Use table, th and scope (or the grid pattern for interactive grids) so values are announced with their headers.","effort":2,"kind":"code","effects":[{"criterion":"1.3.1","step":1},{"criterion":"1.3.2","to":"S"}]},{"id":"status-messages","title":"Announce loading, results and errors to screen readers","detail":"Live regions for status changes that don't move focus, such as 'Saved' or '42 results'.","effort":2,"kind":"code","effects":[{"criterion":"4.1.3","to":"S"}]},{"id":"form-errors","title":"Describe form errors in text and suggest how to fix them","detail":"Errors identified in words next to the field, with a suggestion, and a chance to review before important submissions.","effort":2,"kind":"code","effects":[{"criterion":"3.3.1","to":"S"},{"criterion":"3.3.3","to":"S"},{"criterion":"3.3.4","to":"S"}]},{"id":"reflow","title":"Make layouts reflow at 400% zoom without sideways scrolling","detail":"Content works at 320 px wide; data-heavy views such as large tables may scroll in one direction only.","effort":3,"kind":"code","effects":[{"criterion":"1.4.10","to":"S"},{"criterion":"1.4.4","to":"S"}]},{"id":"text-spacing","title":"Let people increase text spacing without content being cut off","detail":"Avoid fixed heights on text containers so user styles for line and letter spacing don't clip text.","effort":1,"kind":"code","effects":[{"criterion":"1.4.12","to":"S"}]},{"id":"hover-content","title":"Make tooltips and popovers dismissible, hoverable and persistent","detail":"Escape closes them, the pointer can move onto them, and they stay until dismissed.","effort":1,"kind":"code","effects":[{"criterion":"1.4.13","to":"S"}]},{"id":"drag-alternatives","title":"Offer a single-pointer alternative to every drag action","detail":"Buttons or menus to reorder, resize or move items, alongside drag and drop.","effort":2,"kind":"code","effects":[{"criterion":"2.5.7","to":"S"},{"criterion":"2.5.1","to":"S"}]},{"id":"captions","title":"Caption videos and provide transcripts and audio description","detail":"Applies to product videos, onboarding and help content.","effort":2,"kind":"content","effects":[{"criterion":"1.2.1","to":"S"},{"criterion":"1.2.2","to":"S"},{"criterion":"1.2.3","to":"S"},{"criterion":"1.2.5","to":"S"}]},{"id":"alt-text","title":"Write meaningful text alternatives for images and charts","detail":"Short descriptions for informative images, and a summary or data table for charts.","effort":2,"kind":"content","effects":[{"criterion":"1.1.1","to":"S"}]},{"id":"titles-language","title":"Give every page a unique title and set the page language","detail":"Titles that change with the view in single-page apps, and lang set on the page and on any passages in another language.","effort":1,"kind":"code","effects":[{"criterion":"2.4.2","to":"S"},{"criterion":"3.1.1","to":"S"},{"criterion":"3.1.2","to":"S"}]},{"id":"timeouts","title":"Warn before session timeouts and let people extend them","detail":"At least 20 seconds' warning and a simple way to keep working, plus controls to pause moving content.","effort":2,"kind":"code","effects":[{"criterion":"2.2.1","to":"S"},{"criterion":"2.2.2","to":"S"}]},{"id":"authentication","title":"Support password managers and paste at sign-in, and don't ask twice","detail":"No cognitive tests or copy-blocking at sign-in, and previously entered information is reused or selectable.","effort":2,"kind":"code","effects":[{"criterion":"3.3.8","to":"S"},{"criterion":"3.3.7","to":"S"}]},{"id":"input-purpose","title":"Add autocomplete to personal fields and support both orientations","detail":"autocomplete attributes on name, email and address fields, and no layout locked to portrait or landscape.","effort":1,"kind":"code","effects":[{"criterion":"1.3.5","to":"S"},{"criterion":"1.3.4","to":"S"}]},{"id":"reclassify","title":"Re-rate isolated failures as Partially Supports","detail":"Only where failures are confined to specific components rather than product-wide. A reporting decision, not a code change: document which components fail in the remarks.","effort":1,"kind":"reporting","effects":[{"criterion":"1.3.1","from":"DNS","to":"PS"},{"criterion":"4.1.2","from":"DNS","to":"PS"},{"criterion":"2.1.1","from":"DNS","to":"PS"}]},{"id":"publish-int","title":"Publish your ACR in the INT edition","detail":"The INT edition covers Section 508, EN 301 549 and WCAG in one report, so one document serves US, EU and other buyers. Needs the extra EN 301 549 clauses to be assessed.","effort":2,"kind":"reporting","effects":[{"acr":{"edition":"INT"}}]},{"id":"refresh-acr","title":"Re-test against WCAG 2.2 and re-date your ACR","detail":"Buyers often expect an ACR from the last 12 months, and WCAG 2.2 is the current version.","effort":2,"kind":"reporting","effects":[{"acr":{"wcagVersion":"2.2","dateToday":true}}]}],"markets":[{"id":"us-federal","name":"US federal government","standard":"Revised Section 508 (incorporates WCAG 2.0 Level A and AA)","source":"https://www.access-board.gov/ict/","requires":{"editions":["508","INT"],"maxAgeMonths":12,"noDNS":{"levels":["A","AA"],"wcag":"2.0"}}},{"id":"us-state-local","name":"US state and local government","standard":"ADA Title II web rule (WCAG 2.1 Level AA)","source":"https://www.ada.gov/resources/2024-03-08-web-rule/","requires":{"editions":["WCAG","508","INT"],"maxAgeMonths":12,"wcagAtLeast":"2.1","noDNS":{"levels":["A","AA"],"wcag":"2.1"}}},{"id":"eu-public","name":"EU public sector","standard":"EN 301 549 (incorporates WCAG 2.1 Level A and AA)","source":"https://www.etsi.org/deliver/etsi_en/301500_301599/301549/03.02.01_60/en_301549v030201p.pdf","requires":{"editions":["EU","INT"],"maxAgeMonths":12,"wcagAtLeast":"2.1","noDNS":{"levels":["A","AA"],"wcag":"2.1"}}},{"id":"uk-public","name":"UK public sector","standard":"Public Sector Bodies Accessibility Regulations (WCAG 2.2 Level AA)","source":"https://www.gov.uk/guidance/accessibility-requirements-for-public-sector-websites-and-apps","requires":{"editions":["WCAG","EU","INT"],"maxAgeMonths":12,"wcagAtLeast":"2.2","noDNS":{"levels":["A","AA"],"wcag":"2.2"}}},{"id":"regulated-enterprise","name":"Regulated enterprise (banking, insurance, healthcare)","standard":"Typically a current ACR with no Level A failures and a remediation plan","source":null,"requires":{"maxAgeMonths":12,"wcagAtLeast":"2.1","noDNS":{"levels":["A"],"wcag":"2.2"}}},{"id":"enterprise-general","name":"General enterprise procurement","standard":"Typically any ACR from the last two years","source":null,"requires":{"maxAgeMonths":24}}],"groups":[{"id":"screen-reader","name":"Screen reader users","who":"People who are blind or have little vision and hear or read content through a screen reader or braille display.","situational":"Anyone listening to content while their eyes are busy.","criteria":["1.1.1","1.2.3","1.2.5","1.3.1","1.3.2","2.1.1","2.4.1","2.4.2","2.4.3","2.4.4","2.4.6","3.3.2","4.1.2","4.1.3"]},{"id":"low-vision","name":"People with low vision","who":"People who zoom, enlarge text, use high contrast or need strong colour differences.","situational":"Anyone on a small screen or in bright sunlight.","criteria":["1.3.4","1.4.1","1.4.3","1.4.4","1.4.10","1.4.11","1.4.12","1.4.13","2.4.7","2.4.11"]},{"id":"keyboard","name":"Keyboard and switch users","who":"People who can't use a mouse and navigate with a keyboard, switch device or voice control.","situational":"Power users, and anyone with a broken trackpad.","criteria":["2.1.1","2.1.2","2.1.4","2.4.1","2.4.3","2.4.7","2.4.11","4.1.2"]},{"id":"dexterity","name":"People with limited dexterity","who":"People with tremors, limited reach or strength who find small targets, drags and gestures hard.","situational":"Anyone using a phone one-handed or on the move.","criteria":["2.2.1","2.5.1","2.5.2","2.5.3","2.5.4","2.5.7","2.5.8"]},{"id":"deaf","name":"Deaf and hard of hearing people","who":"People who rely on captions and transcripts for audio content.","situational":"Anyone in a noisy office or a quiet library.","criteria":["1.2.1","1.2.2","1.2.4"]},{"id":"cognitive","name":"People with cognitive or learning disabilities","who":"People who benefit from predictable layouts, clear errors, enough time and no memory tests.","situational":"Anyone tired, stressed or using the product in a second language.","criteria":["1.3.5","2.2.1","2.4.2","2.4.6","3.2.1","3.2.2","3.2.3","3.2.4","3.2.6","3.3.1","3.3.3","3.3.4","3.3.7","3.3.8"]},{"id":"seizures","name":"People with seizure and vestibular disorders","who":"People affected by flashing, flickering or unexpected motion.","situational":"Anyone who finds constant movement distracting.","criteria":["2.2.2","2.3.1"]}],"groupsSource":"https://www.w3.org/WAI/people-use-web/abilities-barriers/","jurisdictions":[{"id":"eu","name":"European Union","standardWcag":"2.1","laws":[{"name":"European Accessibility Act (Directive (EU) 2019/882)","appliesTo":"Products and services sold to consumers in the EU, including e-commerce and banking services, from 28 June 2025.","source":"https://eur-lex.europa.eu/eli/dir/2019/882/oj"},{"name":"Web Accessibility Directive (Directive (EU) 2016/2102)","appliesTo":"Public sector websites and apps, and in practice the software public bodies buy.","source":"https://eur-lex.europa.eu/eli/dir/2016/2102/oj"}],"consequences":["Fines and enforcement set by each member state","Products can be withdrawn from the market","Exclusion from public tenders that require EN 301 549"],"penalties":{"summary":"The Act requires penalties to be effective, proportionate and dissuasive; amounts vary by member state.","verified":false}},{"id":"us","name":"United States","standardWcag":"2.1","laws":[{"name":"Americans with Disabilities Act, Title III","appliesTo":"Businesses open to the public; courts have applied it to websites and apps.","source":"https://www.ada.gov/topics/title-iii/"},{"name":"ADA Title II web rule","appliesTo":"State and local government websites and apps, and so the software they buy (WCAG 2.1 AA).","source":"https://www.ada.gov/resources/2024-03-08-web-rule/"},{"name":"Section 508 of the Rehabilitation Act","appliesTo":"Technology bought or used by federal agencies.","source":"https://www.section508.gov/"}],"consequences":["Private lawsuits and settlements, often with legal fees","Department of Justice enforcement","Ineligibility for federal and state contracts"],"penalties":{"summary":"Private Title III claims usually seek changes plus legal fees; the Department of Justice can seek civil penalties.","verified":false}},{"id":"uk","name":"United Kingdom","standardWcag":"2.2","laws":[{"name":"Equality Act 2010","appliesTo":"Service providers and employers, who must make reasonable adjustments for disabled people.","source":"https://www.legislation.gov.uk/ukpga/2010/15/contents"},{"name":"Public Sector Bodies Accessibility Regulations 2018","appliesTo":"Public sector websites and apps, and in practice the software public bodies buy (WCAG 2.2 AA).","source":"https://www.gov.uk/guidance/accessibility-requirements-for-public-sector-websites-and-apps"}],"consequences":["Discrimination claims in the courts","Enforcement by the Equality and Human Rights Commission","Exclusion from public sector procurement"],"penalties":{"summary":"Claims can lead to compensation and orders to make changes.","verified":false}},{"id":"ca","name":"Canada","standardWcag":"2.1","laws":[{"name":"Accessible Canada Act","appliesTo":"Federally regulated organisations, such as banks, telecoms and federal government.","source":"https://laws-lois.justice.gc.ca/eng/acts/A-0.6/"},{"name":"Accessibility for Ontarians with Disabilities Act (AODA)","appliesTo":"Public sector and larger private organisations in Ontario.","source":"https://www.ontario.ca/laws/statute/05a11"}],"consequences":["Administrative monetary penalties","Compliance orders"],"penalties":{"summary":"Both laws allow administrative monetary penalties; amounts to be confirmed from the official sources.","verified":false}},{"id":"au","name":"Australia","standardWcag":"2.1","laws":[{"name":"Disability Discrimination Act 1992","appliesTo":"Organisations providing goods, services or information, including online.","source":"https://www.legislation.gov.au/C2004A04426/latest/text"}],"consequences":["Complaints to the Australian Human Rights Commission","Federal Court claims"],"penalties":{"summary":"Complaints may be conciliated or taken to court, which can order changes and compensation.","verified":false}}]}</script>
+<script>
+(() => {
+  'use strict';
+  const D = JSON.parse(document.getElementById('report-data').textContent);
+  const run = D.run;
+  const today = D.today;
+  const RANK = { DNS: 0, PS: 1, S: 2 };
+  const LABEL = { S: 'Supports', PS: 'Partially supports', DNS: 'Does not support', NA: 'Not applicable', NE: 'Not evaluated' };
+  const SHORT = { S: 'Supports', PS: 'Partial', DNS: 'Does not', NA: 'N/A', NE: 'Not evaluated' };
+  const EFFORT = { 1: 'Low effort', 2: 'Medium effort', 3: 'High effort' };
+  const KIND = { code: 'Code', design: 'Design', content: 'Content', reporting: 'Reporting decision' };
+  const crit = new Map(D.criteria.map(c => [c.id, c]));
+  const vnum = v => (v ? parseFloat(v) : 0);
+  const esc = s => String(s ?? '').replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+  const $ = id => document.getElementById(id);
+  const store = {
+    get(k) { try { return localStorage.getItem(k); } catch { return null; } },
+    set(k, v) { try { localStorage.setItem(k, v); } catch { /* private mode */ } },
+  };
+
+  // Criteria that belong to a WCAG version, optionally filtered by level.
+  const inScope = (version, levels) => D.criteria.filter(c =>
+    vnum(c.since) <= vnum(version) && (!c.removed || vnum(c.removed) > vnum(version)) && (!levels || levels.includes(c.level)));
+  const current22 = inScope('2.2');
+
+  const monthsSince = iso => {
+    if (!iso) return Infinity;
+    const [y, m] = iso.split('-').map(Number), [ty, tm] = today.split('-').map(Number);
+    return (ty - y) * 12 + (tm - m);
+  };
+
+  // ---- Applying improvements -------------------------------------------------
+  function apply(ticked) {
+    const ratings = { ...run.own.ratings };
+    const acr = { ...(run.own.acr || {}) };
+    for (const a of D.actions) {
+      if (!ticked.has(a.id)) continue;
+      for (const e of a.effects) {
+        if (e.acr) {
+          if (e.acr.edition) acr.edition = e.acr.edition;
+          if (e.acr.wcagVersion && vnum(e.acr.wcagVersion) > vnum(acr.wcagVersion)) acr.wcagVersion = e.acr.wcagVersion;
+          if (e.acr.dateToday) acr.date = today;
+          acr.published = true;
+          continue;
+        }
+        const cur = ratings[e.criterion];
+        if (cur === 'NA') continue;
+        let next = null;
+        if (e.from) { if (cur === e.from) next = e.to; }
+        else if (e.to) next = e.to;
+        else if (e.step && cur in RANK) next = ['DNS', 'PS', 'S'][Math.min(2, RANK[cur] + e.step)];
+        if (next && (!(cur in RANK) || RANK[next] > RANK[cur])) ratings[e.criterion] = next;
+      }
+    }
+    return { ratings, acr };
+  }
+
+  // ---- Lenses ----------------------------------------------------------------
+  function evalMarket(m, own) {
+    const r = m.requires, acr = own.acr, checks = [];
+    const hasAcr = run.own.source === 'acr' || acr.published;
+    if (r.editions) checks.push({ ok: hasAcr && r.editions.includes(acr.edition), text: `ACR in the ${r.editions.join(' or ')} edition` + (hasAcr && acr.edition ? ` (yours: ${acr.edition})` : '') });
+    if (r.maxAgeMonths) checks.push({ ok: hasAcr && monthsSince(acr.date) <= r.maxAgeMonths, text: `ACR dated within ${r.maxAgeMonths} months` + (hasAcr && acr.date ? ` (yours: ${acr.date})` : '') });
+    if (r.wcagAtLeast) checks.push({ ok: vnum(acr.wcagVersion) >= vnum(r.wcagAtLeast), text: `Assessed against WCAG ${r.wcagAtLeast} or later` + (acr.wcagVersion ? ` (yours: ${acr.wcagVersion})` : '') });
+    if (r.noDNS) {
+      const fails = inScope(r.noDNS.wcag, r.noDNS.levels).filter(c => own.ratings[c.id] === 'DNS');
+      checks.push({ ok: fails.length === 0, text: `No "Does not support" at Level ${r.noDNS.levels.join(' and ')} (WCAG ${r.noDNS.wcag})` + (fails.length ? `: ${fails.length} remaining` : '') });
+    }
+    return { met: checks.every(c => c.ok), checks };
+  }
+
+  function score(ratings) {
+    let s = 0, n = 0, dns = 0;
+    for (const c of current22) {
+      const v = ratings[c.id];
+      if (!(v in RANK)) continue;
+      n++; s += v === 'S' ? 1 : v === 'PS' ? .5 : 0; if (v === 'DNS') dns++;
+    }
+    return { share: n ? s / n : 0, assessed: n, dns };
+  }
+
+  function groupStatus(g, ratings) {
+    const vals = g.criteria.map(id => ratings[id]);
+    const blocking = g.criteria.filter(id => ratings[id] === 'DNS' || ratings[id] === 'PS');
+    if (vals.includes('DNS')) return { key: 'bad', text: 'Blocked', blocking };
+    if (vals.includes('PS')) return { key: 'warn', text: 'Struggles', blocking };
+    if (vals.some(v => !(v in RANK) && v !== 'NA')) return { key: 'unknown', text: 'Not fully assessed', blocking };
+    return { key: 'good', text: 'Can use it', blocking };
+  }
+
+  function exposure(j, ratings) {
+    const sc = inScope(j.standardWcag, ['A', 'AA']);
+    const dns = sc.filter(c => ratings[c.id] === 'DNS').length, ps = sc.filter(c => ratings[c.id] === 'PS').length;
+    if (dns) return { key: 'bad', text: 'High exposure', dns, ps };
+    if (ps) return { key: 'warn', text: 'Medium exposure', dns, ps };
+    return { key: 'good', text: 'Lower exposure', dns, ps };
+  }
+
+  const markets = D.markets.filter(m => !run.markets || run.markets.includes(m.id));
+  const jurisdictions = D.jurisdictions.filter(j => !run.jurisdictions || run.jurisdictions.includes(j.id));
+
+  function totals(own) {
+    const pos = positionTable(own);
+    return {
+      markets: markets.filter(m => evalMarket(m, own).met).length,
+      groups: D.groups.filter(g => groupStatus(g, own.ratings).key === 'good').length,
+      lower: jurisdictions.filter(j => exposure(j, own.ratings).key === 'good').length,
+      rank: pos.findIndex(p => p.you) + 1, of: pos.length,
+    };
+  }
+
+  function positionTable(own) {
+    const rows = [{ name: run.product.name, you: true, acr: own.acr, ...score(own.ratings) }]
+      .concat(run.competitors.map(v => ({ name: v.name, acr: v.acr || {}, ...score(v.ratings || {}) })));
+    return rows.sort((a, b) => b.share - a.share || (a.you ? -1 : 1));
+  }
+
+  // Business value of an action, measured once from the starting point so the chart stays stable
+  // as people tick. It credits partial progress towards each market: a requirement newly met counts 1,
+  // and for "no Does not support" requirements, each failure fixed counts its share. Position gained
+  // and ratings raised add a little on top.
+  function value(a) {
+    const B = apply(new Set([a.id]));
+    let v = 0;
+    for (const m of markets) {
+      const before = evalMarket(m, base).checks, after = evalMarket(m, B).checks;
+      before.forEach((c, i) => { if (!c.ok && after[i].ok) v += 1; });
+      if (m.requires.noDNS) {
+        const sc = inScope(m.requires.noDNS.wcag, m.requires.noDNS.levels);
+        const was = sc.filter(c => base.ratings[c.id] === 'DNS').length, now = sc.filter(c => B.ratings[c.id] === 'DNS').length;
+        if (was && now && now < was) v += (was - now) / was;
+      }
+    }
+    v += 20 * (score(B.ratings).share - score(base.ratings).share);
+    let steps = 0;
+    for (const id of Object.keys(B.ratings)) if (B.ratings[id] in RANK) steps += RANK[B.ratings[id]] - (base.ratings[id] in RANK ? RANK[base.ratings[id]] : 0);
+    v += .25 * steps;
+    return { v, changes: v > 0 || JSON.stringify(B.acr) !== JSON.stringify(base.acr) };
+  }
+
+  // ---- State ---------------------------------------------------------------
+  const KEY = 'vpat-benchmark:' + (run.id || run.product.name);
+  let ticked = new Set();
+  try { ticked = new Set(JSON.parse(store.get(KEY) || '[]').filter(id => D.actions.some(a => a.id === id))); } catch { ticked = new Set(); }
+  const base = apply(new Set());
+  const baseTotals = totals(base);
+
+  // Which actions do anything for this product at all (from the starting point).
+  const valueOf = new Map(D.actions.map(a => [a.id, value(a)]));
+  const relevant = D.actions.filter(a => valueOf.get(a.id).changes);
+  const irrelevant = D.actions.filter(a => !relevant.includes(a));
+  // Stable numbering: by initial value for effort.
+  relevant.sort((a, b) => (valueOf.get(b.id).v / b.effort) - (valueOf.get(a.id).v / a.effort) || a.effort - b.effort);
+  const number = new Map(relevant.map((a, i) => [a.id, i + 1]));
+
+  // ---- Rendering helpers ---------------------------------------------------
+  const pill = (v, changed) => {
+    const k = v in LABEL ? v : 'none';
+    const text = v in LABEL ? SHORT[v] : '—';
+    const full = v in LABEL ? LABEL[v] : 'Not assessed';
+    return `<span class="pill ${k}${changed ? ' changed' : ''}"><span aria-hidden="true">${text}</span><span class="visually-hidden">${full}${changed ? ', improved' : ''}</span></span>`;
+  };
+  const status = s => `<span class="status ${s.key}">${esc(s.text)}</span>`;
+  const delta = (now, then) => now > then ? `<span class="delta">+${now - then}<span class="visually-hidden"> since you started</span></span>` : '';
+  const critName = id => crit.get(id) ? `${id} ${crit.get(id).name}` : id;
+
+  function quadrantOf(a, v, maxV) {
+    const high = maxV > 0 && v / maxV >= .5, low = a.effort <= 2;
+    return high && low ? 'Quick win' : high ? 'Big bet' : low ? 'Fill-in' : 'Reconsider';
+  }
+
+  // ---- Render ----------------------------------------------------------------
+  function renderHeader() {
+    document.title = `${run.product.name}: accessibility benchmark`;
+    $('title').textContent = run.product.name;
+    const src = run.own.source === 'acr' ? 'your published ACR' : run.own.source === 'estimate' ? 'an automated estimate' : 'your self-assessment';
+    $('meta').textContent = `Compared with ${run.competitors.length} competitor${run.competitors.length === 1 ? '' : 's'} using their public Accessibility Conformance Reports and ${src} · Generated ${run.generated || today}`;
+    if (run.own.source !== 'acr') {
+      $('banner').innerHTML = `<p class="banner"><strong>Your ratings are ${run.own.source === 'estimate' ? 'an automated estimate' : 'a self-assessment'}.</strong> Automated tools find only part of the issues, so treat them as a starting point and confirm with a manual audit before publishing an ACR.</p>`;
+    }
+    if (run.demo) $('banner').innerHTML += `<p class="banner"><strong>Example data.</strong> These vendors and ratings are made up, to show how the report works.</p>`;
+  }
+
+  function renderActions(state) {
+    const vals = new Map(relevant.map(a => [a.id, valueOf.get(a.id).v]));
+    const maxV = Math.max(0, ...vals.values());
+    $('action-list').innerHTML = relevant.map(a => {
+      const on = ticked.has(a.id), v = vals.get(a.id);
+      const crits = [...new Set(a.effects.filter(e => e.criterion).map(e => e.criterion))];
+      return `<li class="action${on ? ' is-on' : ''}"><div class="action-row">
+        <input type="checkbox" id="act-${a.id}" data-action="${a.id}" aria-describedby="act-${a.id}-d"${on ? ' checked' : ''}>
+        <span class="num" aria-hidden="true">${number.get(a.id)}</span>
+        <label class="title" for="act-${a.id}">${esc(a.title)}</label>
+        <span class="tags" id="act-${a.id}-d"><span class="quadrant-tag">${quadrantOf(a, v, maxV)}</span> · ${EFFORT[a.effort]} · ${KIND[a.kind]}${crits.length ? ' · WCAG ' + crits.join(', ') : ''}. <span class="detail">${esc(a.detail)}</span></span>
+      </div></li>`;
+    }).join('');
+    if (irrelevant.length) {
+      $('done-summary').textContent = `Already met or not applicable (${irrelevant.length})`;
+      $('done-list').innerHTML = irrelevant.map(a => `<li>${esc(a.title)}</li>`).join('');
+    } else $('done-wrap').hidden = true;
+    return { vals, maxV };
+  }
+
+  function renderSummary(t) {
+    $('summary').innerHTML = `
+      <div class="card"><p class="label">Business value</p><p class="big">${t.markets} of ${markets.length}${delta(t.markets, baseTotals.markets)}</p><p class="sub">markets in reach · ranked ${t.rank} of ${t.of}</p></div>
+      <div class="card"><p class="label">User value</p><p class="big">${t.groups} of ${D.groups.length}${delta(t.groups, baseTotals.groups)}</p><p class="sub">user groups can use your product</p></div>
+      <div class="card"><p class="label">Business risk</p><p class="big">${t.lower} of ${jurisdictions.length}${delta(t.lower, baseTotals.lower)}</p><p class="sub">jurisdictions at lower exposure</p></div>`;
+  }
+
+  function renderMarkets(state) {
+    $('markets').innerHTML = markets.map(m => {
+      const now = evalMarket(m, state), was = evalMarket(m, base);
+      return `<article class="card"><h3>${esc(m.name)}</h3>
+        <p>${status({ key: now.met ? 'good' : 'bad', text: now.met ? 'In reach' : 'Not yet' })}${now.met && !was.met ? ' <span class="was">newly in reach</span>' : ''}</p>
+        <p class="small">${esc(m.standard)}${m.source ? ` · <a href="${esc(m.source)}">Read the standard<span class="visually-hidden"> for ${esc(m.name)}</span></a>` : ''}</p>
+        <ul class="checks">${now.checks.map(c => `<li><span class="${c.ok ? 'ok' : 'no'}" aria-hidden="true">${c.ok ? '✓' : '✕'}</span><span><span class="visually-hidden">${c.ok ? 'Met: ' : 'Not met: '}</span>${esc(c.text)}</span></li>`).join('')}</ul>
+      </article>`;
+    }).join('') + `<p class="small" style="grid-column:1/-1">Readiness rules are a guide to what buyers in each market typically expect, not official pass marks.</p>`;
+  }
+
+  function renderQuadrant(vals, maxV) {
+    const W = 600, H = 420, x0 = 70, x1 = 580, y0 = 20, y1 = 360, xm = (x0 + x1) / 2, ym = (y0 + y1) / 2;
+    // Effort 1 and 2 sit in the low-effort half, 3 in the high half. Each point starts at its
+    // effort and value, then moves sideways (never across the midline) until it clears the others.
+    const band = { 1: [.08, .3], 2: [.3, .47], 3: [.55, .95] };
+    const start = { 1: .18, 2: .38, 3: .72 };
+    const R = 30, placed = [];
+    const toX = f => x0 + f * (x1 - x0);
+    const pts = relevant.slice().sort((a, b) => vals.get(b.id) - vals.get(a.id)).map(a => {
+      const v = vals.get(a.id), ny = maxV > 0 ? v / maxV : 0;
+      // Each half keeps its top 52 units clear for the quadrant names.
+      const top = ny >= .5, yMin = top ? y0 + 52 : ym + 52, yMax = top ? ym - 16 : y1 - 16;
+      const f = top ? (ny - .5) / .5 : ny / .5;
+      let y = yMax - f * (yMax - yMin);
+      const [lo, hi] = band[a.effort];
+      const tries = [0, 1, -1, 2, -2, 3, -3, 4, -4, 5, -5, 6, -6];
+      let x = toX(start[a.effort]);
+      for (let row = 0; row < 8; row++) {
+        const yy = y + (row % 2 ? 1 : -1) * Math.ceil(row / 2) * R;
+        if (yy < yMin || yy > yMax) continue;
+        const hit = tries.map(t => toX(start[a.effort]) + t * R).find(xx => xx >= toX(lo) && xx <= toX(hi) && placed.every(p => Math.hypot(p.x - xx, p.y - yy) >= R));
+        if (hit !== undefined) { x = hit; y = yy; break; }
+      }
+      const p = { a, x, y }; placed.push(p); return p;
+    });
+    const quadLabel = (x, y, t, s) => `<text x="${x}" y="${y}" font-weight="600" fill="var(--ink)">${t}</text><text x="${x}" y="${y + 17}" font-size="12" fill="var(--muted)">${s}</text>`;
+    const dot = p => {
+      const on = ticked.has(p.a.id), n = number.get(p.a.id);
+      const shape = p.a.kind === 'reporting'
+        ? `<path d="M${p.x} ${p.y - 14}l14 14l-14 14l-14 -14z" fill="${on ? 'var(--accent)' : 'var(--bg)'}" stroke="var(--accent)" stroke-width="1.5"/>`
+        : `<circle cx="${p.x}" cy="${p.y}" r="12" fill="${on ? 'var(--accent)' : 'var(--bg)'}" stroke="var(--accent)" stroke-width="1.5"/>`;
+      return `<g class="dot" data-toggle="${p.a.id}">${shape}<text x="${p.x}" y="${p.y + 4}" text-anchor="middle" font-size="12" font-weight="700" fill="${on ? 'var(--on-accent)' : 'var(--accent)'}">${n}</text></g>`;
+    };
+    const rows = pts.slice().sort((p, q) => number.get(p.a.id) - number.get(q.a.id));
+    $('quad').innerHTML = `<div class="quad">
+      <svg viewBox="0 0 ${W} ${H}" role="img" aria-labelledby="quad-title quad-desc" font-family="inherit" font-size="13">
+        <title id="quad-title">Improvements by effort and business value</title>
+        <desc id="quad-desc">Each numbered point is an improvement from the list. Points high and to the left are quick wins. The same information is in the table below.</desc>
+        <rect x="${x0}" y="${y0}" width="${xm - x0}" height="${ym - y0}" fill="var(--accent-tint)"/>
+        <rect x="${x0}" y="${y0}" width="${x1 - x0}" height="${y1 - y0}" fill="none" stroke="var(--muted)"/>
+        <line x1="${xm}" x2="${xm}" y1="${y0}" y2="${y1}" stroke="var(--rule)" stroke-width="1.5"/>
+        <line x1="${x0}" x2="${x1}" y1="${ym}" y2="${ym}" stroke="var(--rule)" stroke-width="1.5"/>
+        ${quadLabel(x0 + 12, y0 + 22, 'Quick wins', 'Do first')}${quadLabel(xm + 12, y0 + 22, 'Big bets', 'Plan into the roadmap')}
+        ${quadLabel(x0 + 12, ym + 22, 'Fill-ins', 'When convenient')}${quadLabel(xm + 12, ym + 22, 'Reconsider', 'Low return for the effort')}
+        <text x="${(x0 + x1) / 2}" y="${H - 22}" text-anchor="middle" font-weight="600" fill="var(--ink)">Effort</text>
+        <text x="${x0}" y="${y1 + 20}" font-size="12" fill="var(--muted)">Low</text><text x="${x1}" y="${y1 + 20}" text-anchor="end" font-size="12" fill="var(--muted)">High</text>
+        <text transform="translate(24 ${ym}) rotate(-90)" text-anchor="middle" font-weight="600" fill="var(--ink)">Business value</text>
+        <text x="${x0 - 8}" y="${y0 + 12}" text-anchor="end" font-size="12" fill="var(--muted)">High</text><text x="${x0 - 8}" y="${y1}" text-anchor="end" font-size="12" fill="var(--muted)">Low</text>
+        <g aria-hidden="true">${pts.map(dot).join('')}</g>
+      </svg>
+      <p class="small">Circles are code, design or content changes; diamonds are reporting decisions. Filled shapes are ticked. Value combines markets brought into reach, position gained and ratings raised, relative to the best option.</p>
+      <details><summary class="small" style="min-height:44px;display:flex;align-items:center;cursor:pointer">Show as a table</summary>
+        <div class="table-wrap"><table><caption>Improvements by effort and value</caption>
+        <thead><tr><th scope="col">#</th><th scope="col">Improvement</th><th scope="col">Effort</th><th scope="col">Value (0 to 100)</th><th scope="col">Quadrant</th><th scope="col">Ticked</th></tr></thead>
+        <tbody>${rows.map(p => `<tr><td>${number.get(p.a.id)}</td><th scope="row">${esc(p.a.title)}</th><td>${EFFORT[p.a.effort]}</td><td>${maxV > 0 ? Math.round(vals.get(p.a.id) / maxV * 100) : 0}</td><td>${quadrantOf(p.a, vals.get(p.a.id), maxV)}</td><td>${ticked.has(p.a.id) ? 'Yes' : 'No'}</td></tr>`).join('')}</tbody></table></div>
+      </details></div>`;
+  }
+
+  function renderPosition(state) {
+    const rows = positionTable(state);
+    $('position').innerHTML = `<p class="small">Share of assessed WCAG 2.2 A and AA criteria rated Supports (Partially supports counts as half). Vendors assess different scopes and draw the line between "Partially" and "Does not" differently, so treat this as a rough guide, not a ranking.</p>
+      <div class="table-wrap"><table><caption>Position by share of criteria supported</caption>
+      <thead><tr><th scope="col">Rank</th><th scope="col">Vendor</th><th scope="col">Supported</th><th scope="col">"Does not support"</th><th scope="col">Assessed</th><th scope="col">WCAG</th><th scope="col">Edition</th></tr></thead>
+      <tbody>${rows.map((r, i) => `<tr${r.you ? ' class="you-row"' : ''}><td>${i + 1}</td><th scope="row">${esc(r.name)}${r.you ? ' <span class="small">(you)</span>' : ''}</th><td>${Math.round(r.share * 100)}%</td><td>${r.dns}</td><td>${r.assessed}</td><td>${esc(r.acr.wcagVersion || '—')}</td><td>${esc(r.acr.edition || '—')}</td></tr>`).join('')}</tbody></table></div>`;
+  }
+
+  function renderGroups(state) {
+    $('groups').innerHTML = D.groups.map(g => {
+      const now = groupStatus(g, state.ratings), was = groupStatus(g, base.ratings);
+      const gaps = now.blocking.map(id => `<li>${pill(state.ratings[id])}<span>${esc(critName(id))}</span></li>`).join('');
+      return `<article class="card"><h3>${esc(g.name)}</h3>
+        <p>${status(now)}${now.text !== was.text ? ` <span class="was">was ${esc(was.text.toLowerCase())}</span>` : ''}</p>
+        <p class="small">${esc(g.who)} <em>Also helps: ${esc(g.situational.charAt(0).toLowerCase() + g.situational.slice(1))}</em></p>
+        ${gaps ? `<p class="small" style="margin:.5rem 0 0"><strong>Remaining barriers</strong></p><ul class="barriers">${gaps}</ul>` : '<p class="small">No remaining barriers among the key criteria for this group.</p>'}
+      </article>`;
+    }).join('') + `<p class="small" style="grid-column:1/-1">Groups and their key criteria are based on <a href="${esc(D.groupsSource)}">W3C's Diverse Abilities and Barriers</a>.</p>`;
+  }
+
+  function renderRisk(state) {
+    $('risk').innerHTML = jurisdictions.map(j => {
+      const now = exposure(j, state.ratings), was = exposure(j, base.ratings);
+      return `<article class="card"><h3>${esc(j.name)}</h3>
+        <p>${status(now)}${now.text !== was.text ? ` <span class="was">was ${esc(was.text.toLowerCase())}</span>` : ''}</p>
+        <p class="small">Against WCAG ${esc(j.standardWcag)} A and AA: ${now.dns} "Does not support", ${now.ps} "Partially supports".</p>
+        <p class="small" style="margin:.5rem 0 .25rem"><strong>Laws and rules</strong></p>
+        <ul class="small" style="margin:0;padding-left:1.1rem">${j.laws.map(l => `<li><a href="${esc(l.source)}">${esc(l.name)}</a>: ${esc(l.appliesTo)}</li>`).join('')}</ul>
+        <p class="small" style="margin:.5rem 0 .25rem"><strong>Possible consequences</strong></p>
+        <ul class="small" style="margin:0;padding-left:1.1rem">${j.consequences.map(c => `<li>${esc(c)}</li>`).join('')}</ul>
+        <p class="small" style="margin-top:.5rem"><strong>Penalties:</strong> ${esc(j.penalties.summary)}${j.penalties.verified ? '' : '<span class="unverified">Unverified</span>'}</p>
+      </article>`;
+    }).join('');
+  }
+
+  function renderCompare(state) {
+    const vendors = run.competitors;
+    const head = `<tr><th scope="col">Criterion</th><th scope="col" class="you">${esc(run.product.name)} (you)</th>${vendors.map(v => `<th scope="col">${esc(v.name)}</th>`).join('')}</tr>`;
+    const body = ['A', 'AA'].map(level => {
+      const list = D.criteria.filter(c => c.level === level);
+      return `<tr class="group-row"><th scope="rowgroup" colspan="${vendors.length + 2}">Level ${level}</th></tr>` + list.map(c => {
+        const cur = state.ratings[c.id], was = run.own.ratings[c.id];
+        return `<tr><th scope="row">${c.id} ${esc(c.name)}${c.removed ? ` <span class="small">(removed in ${c.removed})</span>` : c.since !== '2.0' ? ` <span class="small">(WCAG ${c.since})</span>` : ''}</th>
+          <td class="you">${pill(cur, cur !== was)}</td>${vendors.map(v => `<td>${pill((v.ratings || {})[c.id])}</td>`).join('')}</tr>`;
+      }).join('');
+    }).join('');
+    $('compare').innerHTML = `<div class="table-wrap"><table class="compare"><caption>Conformance by criterion and vendor</caption><thead>${head}</thead><tbody>${body}</tbody></table></div>`;
+  }
+
+  function renderAbout() {
+    const all = [{ ...run.own, name: run.product.name + ' (you)' }].concat(run.competitors);
+    const meta = all.map(v => {
+      const a = v.acr || {};
+      return `<tr><th scope="row">${esc(v.name)}</th><td>${esc(v.product || '—')}</td><td>${esc(a.edition || '—')}${a.templateVersion ? ' ' + esc(a.templateVersion) : ''}${a.format === 'non-standard' ? ' <span class="small">(non-standard format)</span>' : ''}</td><td>${esc(a.wcagVersion || '—')}</td><td>${esc(a.date || '—')}</td><td>${esc(a.auditor || '—')}</td><td>${esc(a.scope || '—')}</td><td>${a.source ? `<a href="${esc(a.source)}">ACR<span class="visually-hidden"> for ${esc(v.name)}</span></a>${a.retrieved ? ` <span class="small">read ${esc(a.retrieved)}</span>` : ''}` : '—'}</td></tr>`;
+    }).join('');
+    const none = (run.noAcr || []).map(n => `<tr><th scope="row">${esc(n.name)}</th><td>${n.url ? `<a href="${esc(n.url)}">${esc(n.url)}</a>` : '—'}</td><td>${esc(n.notes || '')}</td></tr>`).join('');
+    $('about').innerHTML = `
+      <section class="block"><h2>How this was made</h2>
+        <p>Competitor ratings come only from each vendor's own public Accessibility Conformance Report (ACR, often called a VPAT). Nothing was inferred: where a report doesn't cover a criterion, it shows a dash. ${run.own.source === 'acr' ? 'Your ratings come from your own ACR.' : 'Your ratings are an estimate and should be confirmed by a manual audit.'}</p>
+        <p>Vendors test different things in different ways. Some assess a component library, others the whole product; some use independent auditors, most self-assess. The line between "Partially supports" and "Does not support" is a judgement call, and thorough testing tends to surface more failures. Read the context below before drawing conclusions.</p>
+        ${run.product.summary ? `<p><strong>About ${esc(run.product.name)}:</strong> ${esc(run.product.summary)}</p>` : ''}
+      </section>
+      <section class="block"><h2>Report details</h2><div class="table-wrap"><table><caption>What each report covers</caption>
+        <thead><tr><th scope="col">Vendor</th><th scope="col">Product assessed</th><th scope="col">Edition</th><th scope="col">WCAG</th><th scope="col">Date</th><th scope="col">Auditor</th><th scope="col">Scope</th><th scope="col">Source</th></tr></thead>
+        <tbody>${meta}</tbody></table></div></section>
+      ${none ? `<section class="block"><h2>Competitors with no public ACR</h2><p>In procurement that requires an ACR, these vendors would need to produce one, or be excluded.</p><div class="table-wrap"><table><caption>No public ACR found</caption><thead><tr><th scope="col">Vendor</th><th scope="col">Where we looked</th><th scope="col">Notes</th></tr></thead><tbody>${none}</tbody></table></div></section>` : ''}`;
+  }
+
+  function renderFooter() {
+    $('disclaimer').innerHTML = `<p><strong>Disclaimer.</strong> Based on vendors' self-reported ACRs${run.own.source !== 'acr' ? ' and an estimate of your own conformance' : ''}. This is a benchmarking aid, not a definitive ranking, a legal assessment or legal advice. Market readiness rules are guidance on typical buyer expectations. Penalty information marked unverified has not been checked against the official source.</p><p>Made with the VPAT Benchmark skill.</p>`;
+  }
+
+  function renderAll(announce) {
+    const state = apply(ticked);
+    const t = totals(state);
+    renderSummary(t);
+    const { vals, maxV } = renderActions(state);
+    renderMarkets(state);
+    renderQuadrant(vals, maxV);
+    renderPosition(state);
+    renderGroups(state);
+    renderRisk(state);
+    renderCompare(state);
+    if (announce) $('announcer').textContent = `${announce}. ${t.markets} of ${markets.length} markets in reach, ${t.groups} of ${D.groups.length} user groups can use it, ${t.lower} of ${jurisdictions.length} jurisdictions at lower exposure.`;
+  }
+
+  // ---- Events ----------------------------------------------------------------
+  function toggle(id, on) {
+    if (on) ticked.add(id); else ticked.delete(id);
+    store.set(KEY, JSON.stringify([...ticked]));
+    const a = D.actions.find(x => x.id === id);
+    renderAll(`${on ? 'Ticked' : 'Unticked'}: ${a.title}`);
+    const box = document.querySelector(`[data-action="${id}"]`);
+    if (box && document.activeElement !== box) box.focus();
+  }
+  $('action-list').addEventListener('change', e => { const id = e.target.dataset.action; if (id) toggle(id, e.target.checked); });
+  $('quad').addEventListener('click', e => { const g = e.target.closest('[data-toggle]'); if (g) toggle(g.dataset.toggle, !ticked.has(g.dataset.toggle)); });
+  $('reset').addEventListener('click', () => { ticked.clear(); store.set(KEY, '[]'); renderAll('All improvements cleared'); });
+
+  // Tabs: arrow keys move between tabs (WAI-ARIA tabs pattern, automatic activation).
+  const tabs = [...document.querySelectorAll('[role="tab"]')];
+  function select(tab, focus) {
+    tabs.forEach(t => { const on = t === tab; t.setAttribute('aria-selected', on); t.tabIndex = on ? 0 : -1; $(t.getAttribute('aria-controls')).hidden = !on; });
+    if (focus) tab.focus();
+    store.set(KEY + ':tab', tab.id);
+  }
+  tabs.forEach((t, i) => {
+    t.addEventListener('click', () => select(t, false));
+    t.addEventListener('keydown', e => {
+      const n = e.key === 'ArrowRight' ? i + 1 : e.key === 'ArrowLeft' ? i - 1 : e.key === 'Home' ? 0 : e.key === 'End' ? tabs.length - 1 : null;
+      if (n === null) return;
+      e.preventDefault(); select(tabs.at((n + tabs.length) % tabs.length), true);
+    });
+  });
+  const savedTab = tabs.find(t => t.id === store.get(KEY + ':tab'));
+  if (savedTab) select(savedTab, false);
+
+  // Theme toggle (follows the OS until chosen).
+  const root = document.documentElement, toggleBtn = $('theme-toggle');
+  const isDark = () => root.dataset.theme ? root.dataset.theme === 'dark' : !!(window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+  const syncToggle = () => { toggleBtn.setAttribute('aria-pressed', isDark()); };
+  const savedTheme = store.get('vpat-benchmark:theme'); if (savedTheme) root.dataset.theme = savedTheme;
+  toggleBtn.addEventListener('click', () => { root.dataset.theme = isDark() ? 'light' : 'dark'; store.set('vpat-benchmark:theme', root.dataset.theme); syncToggle(); });
+  syncToggle();
+
+  renderHeader();
+  renderAbout();
+  renderFooter();
+  renderAll();
+})();
+</script>
+</body>
+</html>

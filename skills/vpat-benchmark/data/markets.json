@@ -1,0 +1,47 @@
+{
+  "$comment": "Procurement readiness rules: what a product needs to be a credible bidder in each market. These are readiness heuristics based on the standards each market references, NOT official pass marks. requires: editions = acceptable ACR editions; maxAgeMonths = ACR age; noDNS = no 'Does Not Support' at these levels within this WCAG version's criteria; wcagAtLeast = minimum WCAG version assessed.",
+  "markets": [
+    {
+      "id": "us-federal",
+      "name": "US federal government",
+      "standard": "Revised Section 508 (incorporates WCAG 2.0 Level A and AA)",
+      "source": "https://www.access-board.gov/ict/",
+      "requires": { "editions": ["508", "INT"], "maxAgeMonths": 12, "noDNS": { "levels": ["A", "AA"], "wcag": "2.0" } }
+    },
+    {
+      "id": "us-state-local",
+      "name": "US state and local government",
+      "standard": "ADA Title II web rule (WCAG 2.1 Level AA)",
+      "source": "https://www.ada.gov/resources/2024-03-08-web-rule/",
+      "requires": { "editions": ["WCAG", "508", "INT"], "maxAgeMonths": 12, "wcagAtLeast": "2.1", "noDNS": { "levels": ["A", "AA"], "wcag": "2.1" } }
+    },
+    {
+      "id": "eu-public",
+      "name": "EU public sector",
+      "standard": "EN 301 549 (incorporates WCAG 2.1 Level A and AA)",
+      "source": "https://www.etsi.org/deliver/etsi_en/301500_301599/301549/03.02.01_60/en_301549v030201p.pdf",
+      "requires": { "editions": ["EU", "INT"], "maxAgeMonths": 12, "wcagAtLeast": "2.1", "noDNS": { "levels": ["A", "AA"], "wcag": "2.1" } }
+    },
+    {
+      "id": "uk-public",
+      "name": "UK public sector",
+      "standard": "Public Sector Bodies Accessibility Regulations (WCAG 2.2 Level AA)",
+      "source": "https://www.gov.uk/guidance/accessibility-requirements-for-public-sector-websites-and-apps",
+      "requires": { "editions": ["WCAG", "EU", "INT"], "maxAgeMonths": 12, "wcagAtLeast": "2.2", "noDNS": { "levels": ["A", "AA"], "wcag": "2.2" } }
+    },
+    {
+      "id": "regulated-enterprise",
+      "name": "Regulated enterprise (banking, insurance, healthcare)",
+      "standard": "Typically a current ACR with no Level A failures and a remediation plan",
+      "source": null,
+      "requires": { "maxAgeMonths": 12, "wcagAtLeast": "2.1", "noDNS": { "levels": ["A"], "wcag": "2.2" } }
+    },
+    {
+      "id": "enterprise-general",
+      "name": "General enterprise procurement",
+      "standard": "Typically any ACR from the last two years",
+      "source": null,
+      "requires": { "maxAgeMonths": 24 }
+    }
+  ]
+}
