@@ -49,6 +49,8 @@
   .wrap { max-width: 78rem; margin: 0 auto; padding: 0 1rem; }
   header.top { padding: 2rem 0 1rem; border-bottom: 1px solid var(--rule); }
   .top-row { display: flex; gap: 1rem; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; }
+  .top-row > div { flex: 1 1 28rem; min-width: 0; }
+  .top-row > button { flex: none; }
   .eyebrow { margin: 0; font-size: .8125rem; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
   h1 { margin: .25rem 0 .25rem; font-size: clamp(1.6rem, 1.2rem + 1.6vw, 2.3rem); line-height: 1.15; letter-spacing: -.02em; }
   .meta { margin: 0; color: var(--muted); font-size: .9375rem; }
@@ -61,6 +63,32 @@
   .btn:hover { border-color: var(--muted); }
 
   .banner { margin: 1rem 0 0; padding: .75rem 1rem; border-radius: var(--radius); background: var(--ps-bg); color: var(--ps-ink); }
+  .purpose { margin: .35rem 0 0; font-size: 1.05rem; max-width: 48rem; }
+  .confidence { margin: 1rem 0 0; padding: .75rem 1rem; border-radius: var(--radius); background: var(--surface); border: 1px solid var(--rule); max-width: 60rem; }
+  .confidence p { margin: 0; }
+  .confidence p + p { margin-top: .35rem; }
+  .conf-level { font-weight: 700; }
+  /* Answers at the top */
+  .answers { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(17rem, 100%), 1fr)); gap: .75rem; margin: 1.25rem 0; }
+  .answer { background: var(--surface); border: 1px solid var(--rule); border-radius: var(--radius); padding: 1rem; display: flex; flex-direction: column; gap: .4rem; }
+  .answer h2 { font-size: 1rem; margin: 0; color: var(--muted); }
+  .answer .lead { font-size: 1.15rem; font-weight: 700; margin: 0; letter-spacing: -.01em; }
+  .answer p { margin: 0; }
+  .answer ol { margin: 0; padding-left: 1.2rem; }
+  .answer a.go { margin-top: auto; align-self: flex-start; display: inline-flex; align-items: center; min-height: 44px; }
+  /* Fix planner: what the evidence found on your site for each fix */
+  .findings { grid-column: 3; margin: .4rem 0 0; padding: .4rem .6rem; font-size: .875rem; background: var(--bg); border: 1px solid var(--rule); border-radius: 6px; }
+  .findings ul { list-style: disc; margin: .2rem 0 0; padding-left: 1.1rem; }
+  .findings li + li { margin-top: .3rem; }
+  .findings .fh { margin: 0; }
+  ul.plain li, .fig p { overflow-wrap: anywhere; }
+  .findings code { font-size: .8125rem; overflow-wrap: anywhere; }
+  .findings .fh { font-weight: 600; color: var(--muted); font-size: .8125rem; }
+  /* Audience figures */
+  .figs { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(14rem, 100%), 1fr)); gap: .75rem; margin: .5rem 0 0; }
+  .fig { background: var(--surface); border: 1px solid var(--rule); border-radius: var(--radius); padding: 1rem; }
+  .fig .num { display: block; font-size: 1.6rem; font-weight: 700; letter-spacing: -.02em; border: 0; border-radius: 0; width: auto; height: auto; min-width: 0; color: var(--ink); place-items: initial; }
+  .fig p { margin: .25rem 0 0; }
 
   /* Summary strip */
   .summary { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(15rem, 100%), 1fr)); gap: .75rem; margin: 1.25rem 0; }
@@ -73,7 +101,10 @@
   /* Layout: actions beside the lenses on wide screens */
   .layout { display: grid; gap: 1.5rem; grid-template-columns: minmax(0, 1fr); padding-bottom: 3rem; }
   .layout > *, .grid > *, .summary > * { min-width: 0; }
-  .action .tags, .card, td, th { overflow-wrap: anywhere; }
+  .action .tags, .card { overflow-wrap: anywhere; }
+  /* Cells wrap only between words, so a narrow screen scrolls the table instead of splitting words. */
+  td, th { overflow-wrap: break-word; hyphens: manual; }
+  td:has(> time), td.nowrap { white-space: nowrap; }
   @media (min-width: 64rem) { .layout { grid-template-columns: 24rem 1fr; align-items: start; } .actions { position: sticky; top: 1rem; max-height: calc(100vh - 2rem); overflow: auto; } }
 
   .actions { background: var(--surface); border: 1px solid var(--rule); border-radius: var(--radius); padding: 1rem; }
@@ -106,6 +137,7 @@
   .pill.PS { background: var(--ps-bg); color: var(--ps-ink); }
   .pill.DNS { background: var(--dns-bg); color: var(--dns-ink); }
   .pill.NA, .pill.NE, .pill.none { background: var(--na-bg); color: var(--na-ink); }
+  .pill.NF { background: var(--bg); color: var(--ink); border: 1.5px dashed var(--muted); }
   .pill.changed { outline: 2px solid var(--accent); outline-offset: 1px; }
 
   /* Tables */
@@ -114,8 +146,15 @@
   caption { text-align: left; padding: .75rem; font-weight: 600; }
   th, td { padding: .5rem .75rem; border-bottom: 1px solid var(--rule); text-align: left; vertical-align: top; background: var(--bg); }
   thead th { position: sticky; top: 0; z-index: 2; background: var(--surface); font-size: .875rem; }
-  .compare th[scope="row"] { position: sticky; left: 0; z-index: 1; background: var(--surface); min-width: 14rem; }
-  .compare thead th:first-child { left: 0; z-index: 3; }
+  tbody th[scope="row"]:first-child { position: sticky; left: 0; z-index: 1; background: var(--surface); }
+  .compare th[scope="row"] { min-width: 14rem; }
+  table:has(tbody th[scope="row"]:first-child) thead th:first-child { left: 0; z-index: 3; }
+  .table-wrap + p, .table-wrap + details { margin-top: .75rem; }
+  .scroll-hint { margin: .25rem 0 .5rem; }
+  summary { list-style: none; }
+  summary::-webkit-details-marker { display: none; }
+  summary::before { content: ""; display: inline-block; flex: none; width: 0; height: 0; margin-right: .5rem; border-left: .4rem solid currentColor; border-top: .3rem solid transparent; border-bottom: .3rem solid transparent; transition: transform .15s; }
+  details[open] > summary::before { transform: rotate(90deg); }
   .compare td.you, .compare th.you { background: var(--accent-tint); }
   .group-row th { background: var(--surface); font-size: .8125rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
 
@@ -141,21 +180,59 @@
   .was { color: var(--muted); font-size: .8125rem; }
   .unverified { display: inline-block; font-size: .75rem; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; color: var(--ps-ink); background: var(--ps-bg); padding: .05rem .4rem; border-radius: 4px; margin-left: .35rem; }
   section.block { margin-bottom: 2rem; }
+  fieldset.picker { border: 0; padding: 0; margin: 0 0 .75rem; display: flex; flex-wrap: wrap; gap: .4rem; align-items: center; }
+  fieldset.picker legend { float: left; margin-right: .5rem; font-weight: 600; font-size: .9375rem; padding: 0; }
+  fieldset.picker label { display: inline-flex; align-items: center; gap: .4rem; min-height: 44px; padding: .25rem .75rem; border: 1px solid var(--rule); border-radius: 999px; cursor: pointer; font-size: .9375rem; }
+  fieldset.picker label:has(input:checked) { border-color: var(--accent); background: var(--accent-tint); font-weight: 600; }
+  fieldset.picker input { accent-color: var(--accent); width: 1.1rem; height: 1.1rem; margin: 0; }
+  details.vendor { border-top: 1px solid var(--rule); padding: .5rem 0; }
+  details.vendor > summary { cursor: pointer; font-weight: 600; min-height: 44px; display: flex; align-items: center; }
+  details.vendor h3.sub-h { font-size: 1rem; margin: .75rem 0 .25rem; }
+  ul.plain { list-style: none; padding: 0; margin: .25rem 0; font-size: .9375rem; }
+  ul.plain li { padding: .2rem 0; }
 
   /* Quadrant */
   .quad { max-width: 46rem; }
   .quad svg { width: 100%; height: auto; display: block; }
-  .quad .dot { cursor: pointer; }
+  table.mbar td { width: 70%; }
+  tr.you > th, tr.you > td { background: var(--accent-tint); }
+  .mbar-row { display: flex; align-items: center; gap: .6rem; }
+  .mbar-track { flex: 1; height: .75rem; border: 1px solid var(--muted); border-radius: 2px; }
+  .mbar-fill { display: block; height: 100%; background: var(--muted); }
+  tr.you .mbar-fill { background: var(--accent); }
+  .mbar-track { min-width: 5rem; }
+  /* Evidence at a glance */
+  .ev { white-space: nowrap; }
+  .ev.yes > span[aria-hidden] { color: var(--s-ink); font-weight: 700; }
+  .ev.no { color: var(--muted); }
+  .glance-head { font-size: 1.05rem; margin: 0 0 .75rem; }
+  /* Scan heat grid: darker = more failing elements; the number is always printed */
+  .heat { font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .heat-sub { font-size: .8125rem; }
+  .heat.h1 { background: color-mix(in oklab, var(--accent) 12%, var(--bg)); }
+  .heat.h2 { background: color-mix(in oklab, var(--accent) 30%, var(--bg)); }
+  .heat.h3 { background: color-mix(in oklab, var(--accent) 50%, var(--bg)); }
+  .heat.h4 { background: color-mix(in oklab, var(--accent) 88%, var(--bg)); color: var(--on-accent); }
+  .heat-legend { display: flex; flex-wrap: wrap; gap: .25rem 1rem; list-style: none; padding: 0; margin: .5rem 0 0; }
+  .heat-legend li { display: flex; align-items: center; gap: .35rem; }
+  .heat-legend .sw { width: 1.1rem; height: .9rem; border: 1px solid var(--muted); border-radius: 2px; }
+  .filter-row { display: flex; flex-wrap: wrap; align-items: center; gap: .25rem 1rem; margin: .5rem 0; }
+  .filter-row label { display: inline-flex; align-items: center; gap: .5rem; min-height: 44px; cursor: pointer; }
+  .filter-row input { width: 1.25rem; height: 1.25rem; accent-color: var(--accent); }
+  .rivals { margin: .6rem 0 0; padding-top: .5rem; border-top: 1px solid var(--rule); }
+  .mbar-n { min-width: 2.5rem; font-variant-numeric: tabular-nums; }
+  
 
   footer.disclaimer { border-top: 1px solid var(--rule); padding: 1.5rem 0 3rem; color: var(--muted); font-size: .9375rem; }
 
   @media (prefers-reduced-motion: no-preference) { .action, .pill, .status { transition: background-color .2s, color .2s; } }
   @media print {
-    .skip, [role="tablist"], .actions-head button, #theme-toggle, details.done { display: none !important; }
+    .skip, [role="tablist"], .actions-head button, #theme-toggle, details.done, fieldset.picker { display: none !important; }
     [role="tabpanel"][hidden] { display: block !important; }
     .layout { display: block; } .actions { position: static; max-height: none; }
     .table-wrap { max-height: none; overflow: visible; }
-    thead th, .compare th[scope="row"] { position: static; }
+    thead th, tbody th[scope="row"]:first-child { position: static; }
+    .heat.h1, .heat.h2, .heat.h3, .heat.h4 { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
   }
 </style>
 </head>
@@ -168,6 +245,7 @@
       <div>
         <p class="eyebrow">Accessibility benchmark</p>
         <h1 id="title">Loading…</h1>
+        <p class="purpose" id="purpose"></p>
         <p class="meta" id="meta"></p>
       </div>
       <button class="btn" type="button" id="theme-toggle" aria-pressed="false">Dark theme</button>
@@ -177,38 +255,39 @@
 </header>
 
 <main class="wrap">
-  <section aria-labelledby="summary-h"><h2 class="visually-hidden" id="summary-h">Summary</h2><div class="summary" id="summary"></div></section>
+  <section aria-label="Summary"><div class="answers" id="summary"></div></section>
   <p class="visually-hidden" id="announcer" aria-live="polite"></p>
 
   <div class="layout">
     <aside class="actions" aria-labelledby="actions-title">
       <div class="actions-head">
-        <h2 id="actions-title">Things you could do to improve</h2>
+        <h2 id="actions-title">Plan your fixes</h2>
         <button class="btn" type="button" id="reset">Reset</button>
       </div>
-      <p class="small">Tick an improvement to see how it changes your position, who can use your product and your exposure. Sorted with the best value for effort first.</p>
+      <p class="small">Tick a fix to see how it changes every section of this report: the answers above, your position, who is affected and your legal exposure. Best value for effort first. Under each fix is what the evidence found on your site.</p>
       <ol id="action-list"></ol>
       <details class="done" id="done-wrap"><summary id="done-summary">Already met</summary><ul id="done-list"></ul></details>
     </aside>
 
     <div id="lenses" tabindex="-1">
       <div role="tablist" aria-label="Perspectives">
-        <button role="tab" id="tab-business" aria-controls="panel-business" aria-selected="true">Business value</button>
-        <button role="tab" id="tab-users" aria-controls="panel-users" aria-selected="false" tabindex="-1">User value</button>
-        <button role="tab" id="tab-risk" aria-controls="panel-risk" aria-selected="false" tabindex="-1">Business risk</button>
-        <button role="tab" id="tab-compare" aria-controls="panel-compare" aria-selected="false" tabindex="-1">Comparison</button>
-        <button role="tab" id="tab-about" aria-controls="panel-about" aria-selected="false" tabindex="-1">About the data</button>
+        <button role="tab" id="tab-business" aria-controls="panel-business" aria-selected="true">How we compare</button>
+        <button role="tab" id="tab-users" aria-controls="panel-users" aria-selected="false" tabindex="-1">Who it affects</button>
+        <button role="tab" id="tab-risk" aria-controls="panel-risk" aria-selected="false" tabindex="-1">Legal risk</button>
+        <button role="tab" id="tab-compare" aria-controls="panel-compare" aria-selected="false" tabindex="-1">Criterion by criterion</button>
+        <button role="tab" id="tab-about" aria-controls="panel-about" aria-selected="false" tabindex="-1">Evidence and method</button>
       </div>
 
       <section role="tabpanel" id="panel-business" aria-labelledby="tab-business" tabindex="0">
-        <p class="lede">Which markets you can credibly bid in, how you compare with competitors, and which improvements are worth doing first.</p>
+        <p class="lede" id="business-lede">Which markets you can credibly bid in, how you compare with competitors, and which improvements are worth doing first.</p>
         <section class="block" aria-labelledby="markets-h"><h2 id="markets-h">Markets in reach</h2><div class="grid" id="markets"></div></section>
-        <section class="block" aria-labelledby="quad-h"><h2 id="quad-h">Value for effort</h2><div id="quad"></div></section>
-        <section class="block" aria-labelledby="position-h"><h2 id="position-h">Position against competitors</h2><div id="position"></div></section>
+        <section class="block" aria-labelledby="quad-h"><h2 id="quad-h">Market position</h2><p class="small" id="quad-sub">Where you and your competitors sit on conformance and accessibility maturity.</p><div id="quad"></div></section>
+        <section class="block" aria-labelledby="position-h"><h2 id="position-h">Position against competitors</h2><div id="position-picker"></div><div id="position"></div></section>
       </section>
 
       <section role="tabpanel" id="panel-users" aria-labelledby="tab-users" tabindex="0" hidden>
-        <p class="lede">Who can use your product today, and who each improvement helps. Status is based on the criteria that matter most to each group.</p>
+        <div id="audience"></div>
+        <p class="lede">Who can use your product today, and who each fix helps. Status is based on the criteria that matter most to each group, using known failures only: "Not fully assessed" means there's no evidence either way yet.</p>
         <div class="grid" id="groups"></div>
       </section>
 
@@ -218,7 +297,9 @@
       </section>
 
       <section role="tabpanel" id="panel-compare" aria-labelledby="tab-compare" tabindex="0" hidden>
-        <p class="lede">Every WCAG Level A and AA criterion, as each vendor rates itself. A dash means not assessed (for example a WCAG 2.2 criterion in an older report), never a failure. Ratings you've improved with ticked actions are outlined.</p>
+        <p class="lede">Every WCAG Level A and AA criterion, for each vendor. A dash means there's no evidence either way, never a failure. "None found" means an automated scan found no failures, which is not the same as Supports. Ratings you've improved with ticked actions are outlined.</p>
+        <div id="compare-picker"></div>
+        <div class="filter-row"><label><input type="checkbox" id="cmp-only" checked> Only criteria where someone has a known failure</label><span class="small" id="cmp-count" aria-live="polite"></span></div>
         <div id="compare"></div>
       </section>
 
@@ -239,8 +320,18 @@
   const run = D.run;
   const today = D.today;
   const RANK = { DNS: 0, PS: 1, S: 2 };
-  const LABEL = { S: 'Supports', PS: 'Partially supports', DNS: 'Does not support', NA: 'Not applicable', NE: 'Not evaluated' };
-  const SHORT = { S: 'Supports', PS: 'Partial', DNS: 'Does not', NA: 'N/A', NE: 'Not evaluated' };
+  const LABEL = { S: 'Supports', PS: 'Partially supports', DNS: 'Does not support', NA: 'Not applicable', NE: 'Not evaluated', NF: 'No issues found by automated checks' };
+  const SHORT = { S: 'Supports', PS: 'Partial', DNS: 'Does not', NA: 'N/A', NE: 'Not evaluated', NF: 'None found' };
+  const LAYER_NAME = { combined: 'All evidence', acr: 'ACRs', manual: 'Manual check', statement: 'Accessibility statements', automated: 'Automated scans' };
+  const own = run.own;
+  const everyone = [own, ...run.competitors];
+  const pageOk = p => !p.blocked && !p.error;
+  const scanned = v => (v.automated?.pages || []).filter(pageOk);
+  const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+  const fmtDate = iso => { const [y, m, d] = String(iso).split('-').map(Number); return m ? `${d ? d + ' ' : ''}${MONTHS[m - 1]} ${y}` : String(iso); };
+  const ordinal = n => n + ((n % 100 >= 11 && n % 100 <= 13) ? 'th' : ({ 1: 'st', 2: 'nd', 3: 'rd' })[n % 10] || 'th');
+  const median = xs => { const s = xs.slice().sort((a, b) => a - b), k = s.length >> 1; return s.length ? (s.length % 2 ? s[k] : (s[k - 1] + s[k]) / 2) : 0; };
+  const joinAnd = xs => xs.length < 2 ? xs.join('') : xs.slice(0, -1).join(', ') + ' and ' + xs.at(-1);
   const EFFORT = { 1: 'Low effort', 2: 'Medium effort', 3: 'High effort' };
   const KIND = { code: 'Code', design: 'Design', content: 'Content', reporting: 'Reporting decision' };
   const crit = new Map(D.criteria.map(c => [c.id, c]));
@@ -267,9 +358,17 @@
   function apply(ticked) {
     const ratings = { ...run.own.ratings };
     const acr = { ...(run.own.acr || {}) };
+    let statement = run.own.statement ? { ...run.own.statement } : null;
     for (const a of D.actions) {
       if (!ticked.has(a.id)) continue;
       for (const e of a.effects) {
+        if (e.statement) {
+          // Publishing a current statement: dated today, against WCAG 2.2, with a contact route, and
+          // listing the known issues this report found (it can't make the site itself any better).
+          const known = Object.entries(run.own.ratings).filter(([, r]) => r === 'PS' || r === 'DNS').length;
+          statement = { ...(statement || { ratings: {} }), date: today, wcagVersion: '2.2', contact: true, listsIssues: known > 0 || !!statement?.listsIssues, published: true };
+          continue;
+        }
         if (e.acr) {
           if (e.acr.edition) acr.edition = e.acr.edition;
           if (e.acr.wcagVersion && vnum(e.acr.wcagVersion) > vnum(acr.wcagVersion)) acr.wcagVersion = e.acr.wcagVersion;
@@ -278,7 +377,9 @@
           continue;
         }
         const cur = ratings[e.criterion];
-        if (cur === 'NA') continue;
+        // Only move a criterion with a known rating: fixing something nobody has shown to be broken
+        // isn't a measurable gain, and unknown must never turn into "Supports".
+        if (!(cur in RANK)) continue;
         let next = null;
         if (e.from) { if (cur === e.from) next = e.to; }
         else if (e.to) next = e.to;
@@ -286,8 +387,15 @@
         if (next && (!(cur in RANK) || RANK[next] > RANK[cur])) ratings[e.criterion] = next;
       }
     }
-    return { ratings, acr };
+    return { ratings, acr, statement };
   }
+
+  // A statement is current when it's dated within 12 months, names WCAG 2.1 or 2.2, and says how to
+  // report a problem.
+  // Public bodies are monitored against WCAG 2.2 AA, so their statements need to name 2.2.
+  const okWcag = run.audience === 'public' ? ['2.2'] : ['2.1', '2.2'];
+  const statementCurrent = st => !!st && monthsSince(st.date) <= 12 && okWcag.includes(st.wcagVersion) && !!st.contact;
+  const listsIssues = st => !!st && (st.listsIssues || Object.keys(st.ratings || {}).length > 0 || (st.unmapped || []).length > 0);
 
   // ---- Lenses ----------------------------------------------------------------
   function evalMarket(m, own) {
@@ -304,13 +412,14 @@
   }
 
   function score(ratings) {
-    let s = 0, n = 0, dns = 0;
+    let s = 0, n = 0, dns = 0, fails = 0, nf = 0;
     for (const c of current22) {
       const v = ratings[c.id];
+      if (v === 'NF') nf++;
       if (!(v in RANK)) continue;
-      n++; s += v === 'S' ? 1 : v === 'PS' ? .5 : 0; if (v === 'DNS') dns++;
+      n++; s += v === 'S' ? 1 : v === 'PS' ? .5 : 0; if (v === 'DNS') dns++; if (v !== 'S') fails++;
     }
-    return { share: n ? s / n : 0, assessed: n, dns };
+    return { share: n ? s / n : 0, assessed: n, dns, fails, nf };
   }
 
   function groupStatus(g, ratings) {
@@ -327,26 +436,95 @@
     const dns = sc.filter(c => ratings[c.id] === 'DNS').length, ps = sc.filter(c => ratings[c.id] === 'PS').length;
     if (dns) return { key: 'bad', text: 'High exposure', dns, ps };
     if (ps) return { key: 'warn', text: 'Medium exposure', dns, ps };
+    const unknown = sc.filter(c => !['S', 'NA'].includes(ratings[c.id])).length;
+    if (unknown) return { key: 'unknown', text: 'No known gaps, not fully assessed', dns, ps, unknown };
     return { key: 'good', text: 'Lower exposure', dns, ps };
   }
 
   const markets = D.markets.filter(m => !run.markets || run.markets.includes(m.id));
   const jurisdictions = D.jurisdictions.filter(j => !run.jurisdictions || run.jurisdictions.includes(j.id));
 
-  function totals(own) {
-    const pos = positionTable(own);
-    return {
-      markets: markets.filter(m => evalMarket(m, own).met).length,
-      groups: D.groups.filter(g => groupStatus(g, own.ratings).key === 'good').length,
-      lower: jurisdictions.filter(j => exposure(j, own.ratings).key === 'good').length,
-      rank: pos.findIndex(p => p.you) + 1, of: pos.length,
-    };
+  // ---- Evidence views ----------------------------------------------------------
+  // Your ratings in one evidence layer, with ticked improvements carried into it. An automated scan
+  // can't show "Supports", so a fixed failure there becomes "None found".
+  function ownLayer(layer, state) {
+    if (layer === 'combined') return state.ratings;
+    const r = { ...(own.layers[layer] || {}) };
+    for (const [id, now] of Object.entries(state.ratings)) {
+      const was = base.ratings[id];
+      if (!(now in RANK) || (was in RANK && RANK[now] <= RANK[was])) continue;
+      if (r[id] in RANK && RANK[now] > RANK[r[id]]) r[id] = layer === 'automated' && now === 'S' ? 'NF' : now;
+    }
+    return r;
+  }
+  const ratingsIn = (v, layer, state) => v === own ? ownLayer(layer, state) : layer === 'combined' ? v.ratings : (v.layers[layer] || {});
+  const has = (v, layer) => layer === 'combined' || !!v.layers[layer];
+
+  // Ways to rank. Only like-for-like methods produce a rank: ACRs (share supported), the same
+  // automated scan on every site, or the same published index. Statements and the combined view
+  // aren't ranked, because how much a vendor discloses varies so much.
+  // Like for like: the scan ranking uses only the page types that were scanned on your own site, and
+  // only vendors where every one of those page types could be scanned. Otherwise a site that blocked
+  // its busiest pages would look better simply for being checked less.
+  const ownLabels = [...new Set(scanned(own).map(p => p.label))];
+  const SCAN_LABELS = ownLabels.length ? ownLabels : [...new Set(run.competitors.flatMap(v => scanned(v).map(p => p.label)))];
+  function scanFails(v, state) {
+    const ids = new Set();
+    for (const p of scanned(v)) if (SCAN_LABELS.includes(p.label)) for (const x of p.violations || []) for (const c of x.criteria || []) if (crit.has(c) && !crit.get(c).removed) ids.add(c);
+    // Your own fixes ticked in the planner take effect here too.
+    if (v === own) for (const id of [...ids]) if (!['PS', 'DNS'].includes(state.ratings[id])) ids.delete(id);
+    return ids.size;
+  }
+  const tpNames = [...new Set(everyone.flatMap(v => (v.thirdParty || []).map(t => t.name)))];
+  const tpOf = (v, name) => (v.thirdParty || []).find(t => t.name === name);
+  const methods = [
+    { id: 'acr', name: 'ACRs', phrase: 'ACR ratings', ranked: true, eligible: v => has(v, 'acr') },
+    { id: 'automated', name: 'Automated scan', phrase: 'the automated scan', ranked: true, eligible: v => has(v, 'automated') && SCAN_LABELS.length > 0 && SCAN_LABELS.every(l => scanned(v).some(p => p.label === l)) },
+    ...tpNames.map(n => ({ id: 'tp:' + n, name: n, phrase: n, ranked: true, tp: n, eligible: v => !!tpOf(v, n) })),
+    { id: 'statement', name: 'Statements', phrase: 'accessibility statements', ranked: false, eligible: v => !!v.statement },
+    { id: 'combined', name: 'All evidence', phrase: 'all evidence', ranked: false, eligible: () => true },
+  ].filter(m => m.id === 'combined' || run.competitors.some(m.eligible) || m.eligible(own));
+  // Lead with the like-for-like method that compares you with the most competitors (ACRs first on a tie).
+  const defaultMethod = methods.filter(m => m.ranked && m.eligible(own) && run.competitors.some(m.eligible))
+    .sort((a, b) => run.competitors.filter(b.eligible).length - run.competitors.filter(a.eligible).length)[0] || null;
+  let posMethod = defaultMethod || methods.find(m => m.ranked && run.competitors.some(m.eligible)) || methods.at(-1);
+
+  // Failing elements across a vendor's scanned pages. When a page was scanned at desktop and phone
+  // size, the larger count is used, so the same element isn't counted twice.
+  const nodesOf = p => (p.violations || []).reduce((m, x) => m + x.nodes, 0);
+  function scanElements(v, only) {
+    const byLabel = new Map();
+    for (const p of v.automated?.pages || []) if (!only || only.includes(p.label)) byLabel.set(p.label, Math.max(byLabel.get(p.label) || 0, nodesOf(p)));
+    return [...byLabel.values()].reduce((a, b) => a + b, 0);
+  }
+  const hasPhone = everyone.some(v => (v.automated?.pages || []).some(p => p.viewport === 'mobile'));
+
+  function positionRows(method, state) {
+    const rows = everyone.map(v => {
+      const you = v === own, ok = method.eligible(v);
+      const layer = method.tp ? 'combined' : method.id;
+      const sc = score(ok && !method.tp ? ratingsIn(v, layer, state) : {});
+      const t = method.tp ? tpOf(v, method.tp) : null;
+      const elements = scanElements(v, method.id === 'automated' ? SCAN_LABELS : null);
+      if (method.id === 'automated' && ok) return { v, name: v.name, you, ok, t, elements, ...sc, fails: scanFails(v, state) };
+      return { v, name: v.name, you, ok, t, elements, ...sc };
+    });
+    if (!method.ranked) return rows;
+    const key = r => method.id === 'acr' ? -r.share : method.tp ? -Number(r.t.score) : r.fails * 1e6 + r.elements;
+    const ranked = rows.filter(r => r.ok).sort((a, b) => key(a) - key(b) || (a.you ? -1 : 1));
+    ranked.forEach((r, i) => { r.rank = i + 1; });
+    return ranked.concat(rows.filter(r => !r.ok));
   }
 
-  function positionTable(own) {
-    const rows = [{ name: run.product.name, you: true, acr: own.acr, ...score(own.ratings) }]
-      .concat(run.competitors.map(v => ({ name: v.name, acr: v.acr || {}, ...score(v.ratings || {}) })));
-    return rows.sort((a, b) => b.share - a.share || (a.you ? -1 : 1));
+  function totals(st) {
+    const rows = defaultMethod ? positionRows(defaultMethod, st) : [];
+    const me = rows.find(r => r.you);
+    return {
+      markets: markets.filter(m => evalMarket(m, st).met).length,
+      groups: D.groups.filter(g => groupStatus(g, st.ratings).key === 'good').length,
+      lower: jurisdictions.filter(j => exposure(j, st.ratings).key === 'good').length,
+      rank: me?.rank || null, of: rows.filter(r => r.rank).length,
+    };
   }
 
   // Business value of an action, measured once from the starting point so the chart stays stable
@@ -354,6 +532,7 @@
   // and for "no Does not support" requirements, each failure fixed counts its share. Position gained
   // and ratings raised add a little on top.
   function value(a) {
+    if (a.effects.some(e => e.statement) && statementCurrent(run.own.statement)) return { v: 0, changes: false };
     const B = apply(new Set([a.id]));
     let v = 0;
     for (const m of markets) {
@@ -369,7 +548,9 @@
     let steps = 0;
     for (const id of Object.keys(B.ratings)) if (B.ratings[id] in RANK) steps += RANK[B.ratings[id]] - (base.ratings[id] in RANK ? RANK[base.ratings[id]] : 0);
     v += .25 * steps;
-    return { v, changes: v > 0 || JSON.stringify(B.acr) !== JSON.stringify(base.acr) };
+    const stChanged = JSON.stringify(B.statement) !== JSON.stringify(base.statement);
+    if (stChanged) v += 3;
+    return { v, changes: v > 0 || stChanged || JSON.stringify(B.acr) !== JSON.stringify(base.acr) };
   }
 
   // ---- State ---------------------------------------------------------------
@@ -381,7 +562,8 @@
 
   // Which actions do anything for this product at all (from the starting point).
   const valueOf = new Map(D.actions.map(a => [a.id, value(a)]));
-  const relevant = D.actions.filter(a => valueOf.get(a.id).changes);
+  // Reporting decisions (ACR edition, date) only matter where buyers ask for an ACR.
+  const relevant = D.actions.filter(a => valueOf.get(a.id).changes && (markets.length || a.kind !== 'reporting' || a.effects.some(e => e.statement)));
   const irrelevant = D.actions.filter(a => !relevant.includes(a));
   // Stable numbering: by initial value for effort.
   relevant.sort((a, b) => (valueOf.get(b.id).v / b.effort) - (valueOf.get(a.id).v / a.effort) || a.effort - b.effort);
@@ -395,24 +577,99 @@
     return `<span class="pill ${k}${changed ? ' changed' : ''}"><span aria-hidden="true">${text}</span><span class="visually-hidden">${full}${changed ? ', improved' : ''}</span></span>`;
   };
   const status = s => `<span class="status ${s.key}">${esc(s.text)}</span>`;
+  // Scrolling tables must be reachable by keyboard (2.1.1): focusable, named after their caption.
+  const focusableWraps = () => document.querySelectorAll('.table-wrap:not([tabindex])').forEach(w => {
+    w.tabIndex = 0; w.setAttribute('role', 'region');
+    w.setAttribute('aria-label', (w.querySelector('caption')?.textContent || 'Table') + ', scrollable');
+  });
   const delta = (now, then) => now > then ? `<span class="delta">+${now - then}<span class="visually-hidden"> since you started</span></span>` : '';
   const critName = id => crit.get(id) ? `${id} ${crit.get(id).name}` : id;
 
   function quadrantOf(a, v, maxV) {
-    const high = maxV > 0 && v / maxV >= .5, low = a.effort <= 2;
-    return high && low ? 'Quick win' : high ? 'Big bet' : low ? 'Fill-in' : 'Reconsider';
+    const high = maxV > 0 && v / maxV >= .5;
+    if (high) return a.effort === 1 ? 'Quick win' : a.effort === 2 ? 'High value' : 'Big bet';
+    return a.effort === 1 ? 'Easy extra' : 'Lower value';
   }
 
   // ---- Render ----------------------------------------------------------------
   function renderHeader() {
-    document.title = `${run.product.name}: accessibility benchmark`;
-    $('title').textContent = run.product.name;
-    const src = run.own.source === 'acr' ? 'your published ACR' : run.own.source === 'estimate' ? 'an automated estimate' : 'your self-assessment';
-    $('meta').textContent = `Compared with ${run.competitors.length} competitor${run.competitors.length === 1 ? '' : 's'} using their public Accessibility Conformance Reports and ${src} · Generated ${run.generated || today}`;
-    if (run.own.source !== 'acr') {
-      $('banner').innerHTML = `<p class="banner"><strong>Your ratings are ${run.own.source === 'estimate' ? 'an automated estimate' : 'a self-assessment'}.</strong> Automated tools find only part of the issues, so treat them as a starting point and confirm with a manual audit before publishing an ACR.</p>`;
+    const headline = run.headline || `How does ${run.product.name} compare on accessibility?`;
+    document.title = `${headline} | Accessibility benchmark`;
+    $('title').textContent = headline;
+    const PURPOSE = {
+      'fix-first': 'For deciding which accessibility fixes to make first.',
+      investment: 'For making the case for investing in accessibility.',
+      tender: 'For preparing bids where buyers ask for accessibility evidence.',
+      leadership: 'For showing leadership where we stand on accessibility and what to do next.',
+    };
+    const strong = !!(own.layers.acr || own.layers.manual);
+    $('purpose').textContent = `${PURPOSE[run.purpose] || PURPOSE['fix-first']} ${strong ? 'Based on conformance reports and public evidence.' : 'Based on public evidence and automated checks, not a full audit.'}`;
+    const kinds = vs => {
+      const k = [];
+      if (vs.some(v => v.layers.acr)) k.push('Accessibility Conformance Reports');
+      if (vs.some(v => v.layers.manual)) k.push('a manual check');
+      if (vs.some(v => v.statement)) k.push('accessibility statements');
+      if (vs.some(v => v.layers.automated)) k.push('automated scans');
+      if (vs.some(v => (v.thirdParty || []).length)) k.push('published index scores');
+      return k;
+    };
+    const theirs = kinds(run.competitors);
+    $('meta').textContent = `Compared with ${run.competitors.length} competitor${run.competitors.length === 1 ? '' : 's'} using ${joinAnd(theirs) || 'no published evidence'} · Generated ${run.generated || today}`;
+    let b = '';
+    // How far to trust the comparison, said once, up front.
+    const rivalsAcr = run.competitors.filter(v => v.layers.acr).length;
+    const mine = kinds([own]).map(k => k.replace('accessibility statements', 'your accessibility statement').replace('automated scans', 'an automated scan').replace('published index scores', 'a published index score'));
+    let level, why;
+    if (strong && rivalsAcr >= 2) { level = 'High'; why = `You and ${rivalsAcr} competitors have conformance reports, so this compares conformance like for like.`; }
+    else if (strong) { level = 'Medium'; why = `Your ratings come from ${own.layers.acr ? 'your ACR' : 'a manual check'}, but ${rivalsAcr ? 'only ' + rivalsAcr : 'none'} of your competitors publish one, so most comparisons use known failures only.`; }
+    else if (scanned(own).length) { level = 'Low to medium'; why = rivalsAcr ? `You have no ACR, so your ratings come from ${joinAnd(mine)}. Statements and scans show known failures only, so many criteria are unknown rather than met.` : `No one in this comparison publishes a full conformance report (ACR), so this compares known failures from statements and automated checks, not full conformance. Automated checks find only part of the issues.`; }
+    else { level = 'Low'; why = `Your site couldn't be scanned and you have no ACR, so there's little like-for-like evidence for you yet.`; }
+    const gaps = (run.notCovered || []).map(esc);
+    b += `<div class="confidence" role="note" aria-label="Confidence"><p><span class="conf-level">Confidence: ${level.toLowerCase()}.</span> ${esc(why)}</p>${gaps.length ? `<p class="small"><strong>Not covered:</strong> ${joinAnd(gaps)}.</p>` : ''}</div>`;
+    const blockedOwn = own.automated && !scanned(own).length;
+    if (blockedOwn) {
+      const why = (own.automated.pages || []).map(p => p.note || p.error).find(Boolean) || 'no pages could be scanned';
+      b += `<p class="banner"><strong>The automated scan of your site didn't run.</strong> ${esc(why)}. Without it there's no like-for-like comparison with the competitors that were scanned. Ask your web team to allow the scan, or to run axe-core on the same pages and share the results.</p>`;
     }
-    if (run.demo) $('banner').innerHTML += `<p class="banner"><strong>Example data.</strong> These vendors and ratings are made up, to show how the report works.</p>`;
+    if (run.demo) b += `<p class="banner"><strong>Example data.</strong> These vendors and ratings are made up, to show how the report works.</p>`;
+    $('banner').innerHTML = b;
+  }
+
+  // What the evidence found on your own site for the criteria a fix covers: scan rules with element
+  // counts, pages and an example, and quoted statement issues. Ties a general fix to specific work.
+  // A statement that exists but is out of date needs updating, not publishing.
+  const titleOf = a => a.effects.some(e => e.statement) && own.statement ? 'Bring your accessibility statement up to date' : a.title;
+
+  function findingsFor(a) {
+    const want = new Set(a.effects.filter(e => e.criterion).map(e => e.criterion));
+    const out = [];
+    if (a.effects.some(e => e.statement)) {
+      const st = own.statement;
+      const issues = [];
+      if (!st) issues.push('there is no accessibility statement');
+      else {
+        if (!st.date) issues.push('it has no date'); else if (monthsSince(st.date) > 12) issues.push(`it was last updated ${esc(fmtDate(st.date))}`);
+        if (!okWcag.includes(st.wcagVersion)) issues.push(run.audience === 'public' ? `it names WCAG ${esc(st.wcagVersion || 'no version')}, but public sector sites are monitored against WCAG 2.2` : 'it doesn\'t name WCAG 2.1 or 2.2');
+        if (!st.contact) issues.push('it gives no way to report a problem');
+        if (!listsIssues(st)) issues.push('it lists no known issues');
+      }
+      const rivals = run.competitors.filter(v => statementCurrent(v.statement)).length;
+      if (issues.length) out.push(`Your statement: ${issues.join(', ')}. ${rivals ? `${rivals} of ${run.competitors.length} competitors have a current one.` : `None of your ${run.competitors.length} competitors has a current one, so this sets you apart.`}`);
+      return out;
+    }
+    const rules = new Map();
+    for (const p of own.automated?.pages || []) for (const v of p.violations || []) {
+      if (!(v.criteria || []).some(c => want.has(c))) continue;
+      const r = rules.get(v.rule) || { help: v.help, byPage: new Map(), pages: new Set(), sample: v.sample?.[0] };
+      // Desktop and phone scans of one page usually find the same elements: count the larger.
+      r.byPage.set(p.label, Math.max(r.byPage.get(p.label) || 0, v.nodes)); r.pages.add(p.label);
+      r.nodes = [...r.byPage.values()].reduce((x, y) => x + y, 0);
+      rules.set(v.rule, r);
+    }
+    for (const r of rules.values()) out.push(`${esc(r.help)}: ${r.nodes} element${r.nodes === 1 ? '' : 's'} on ${esc(joinAnd([...r.pages]))}${r.sample ? `, e.g. <code>${esc(r.sample.length > 90 ? r.sample.slice(0, 87) + '…' : r.sample)}</code>` : ''}`);
+    const said = new Set();
+    for (const [id, note] of Object.entries(own.statement?.notes || {})) if (want.has(id) && !said.has(note)) { said.add(note); out.push(`Your statement says: “${esc(note)}”`); }
+    return out.slice(0, 4);
   }
 
   function renderActions(state) {
@@ -424,25 +681,57 @@
       return `<li class="action${on ? ' is-on' : ''}"><div class="action-row">
         <input type="checkbox" id="act-${a.id}" data-action="${a.id}" aria-describedby="act-${a.id}-d"${on ? ' checked' : ''}>
         <span class="num" aria-hidden="true">${number.get(a.id)}</span>
-        <label class="title" for="act-${a.id}">${esc(a.title)}</label>
+        <label class="title" for="act-${a.id}">${esc(titleOf(a))}</label>
         <span class="tags" id="act-${a.id}-d"><span class="quadrant-tag">${quadrantOf(a, v, maxV)}</span> · ${EFFORT[a.effort]} · ${KIND[a.kind]}${crits.length ? ' · WCAG ' + crits.join(', ') : ''}. <span class="detail">${esc(a.detail)}</span></span>
+        ${(f => f.length ? `<div class="findings"><p class="fh">Found on your site</p><ul>${f.map(x => `<li>${x}</li>`).join('')}</ul></div>` : '')(findingsFor(a))}
       </div></li>`;
     }).join('');
     if (irrelevant.length) {
-      $('done-summary').textContent = `Already met or not applicable (${irrelevant.length})`;
-      $('done-list').innerHTML = irrelevant.map(a => `<li>${esc(a.title)}</li>`).join('');
+      $('done-summary').textContent = `Already met, not applicable or no known issue (${irrelevant.length})`;
+      $('done-list').innerHTML = irrelevant.map(a => `<li>${esc(titleOf(a))}</li>`).join('');
     } else $('done-wrap').hidden = true;
     return { vals, maxV };
   }
 
-  function renderSummary(t) {
+  function renderSummary(t, state) {
+    const go = (tab, text) => `<a class="go" href="#${tab.replace('tab-', 'panel-')}" data-tab="${tab}">${text}</a>`;
+    const extra = k => run.summary?.[k] ? `<p class="small">${esc(run.summary[k])}</p>` : '';
+    // Where do we stand?
+    let stand, standMore = '';
+    if (t.rank) {
+      stand = `${ordinal(t.rank)} of ${t.of}${baseTotals.rank > t.rank ? ` <span class="was">was ${ordinal(baseTotals.rank)}</span>` : ''}`;
+      const rows = positionRows(defaultMethod, state).filter(r => r.rank);
+      const me = rows.find(r => r.you), rv = rows.filter(r => !r.you);
+      if (defaultMethod.id === 'automated') standMore = `On ${esc(defaultMethod.phrase)} of the same page types on every site${t.of < everyone.length ? ` (${everyone.length - t.of} couldn't be ranked)` : ''}. Your site fails ${me.fails} WCAG criteri${me.fails === 1 ? 'on' : 'a'}; the typical competitor fails ${Math.round(median(rv.map(r => r.fails)))}.`;
+      else if (defaultMethod.id === 'acr') standMore = `On ACR ratings: ${Math.round(me.share * 100)}% of assessed criteria supported; the typical competitor ${Math.round(median(rv.map(r => r.share)) * 100)}%.`;
+      else if (defaultMethod.tp) { const sc = r => Number(r.t.score); standMore = `On ${esc(defaultMethod.phrase)}, which scores every site the same way: ${esc(me.t.score)}${me.t.max ? ' / ' + esc(me.t.max) : ''}${me.t.label ? ` (${esc(me.t.label)})` : ''}; the typical competitor scores ${Math.round(median(rv.map(sc)))}.`; }
+      else standMore = `On ${esc(defaultMethod.phrase)}.`;
+    } else { stand = 'Not ranked yet'; standMore = 'There\'s no evidence for you that compares like for like with competitors.'; }
+    if (markets.length) standMore += ` ${t.markets} of ${markets.length} markets are in reach.`;
+    // Who is affected?
+    const gs = D.groups.map(g => ({ g, s: groupStatus(g, state.ratings) }));
+    const hit = gs.filter(x => x.s.key === 'bad' || x.s.key === 'warn'), unk = gs.filter(x => x.s.key === 'unknown');
+    const fig = (D.audience?.[jurisdictions[0]?.id] || {}).headline;
+    const affected = hit.length ? `${hit.length} of ${gs.length} groups hit known barriers` : `No known barriers`;
+    const hitNames = joinAnd(hit.map(x => x.g.name.charAt(0).toLowerCase() + x.g.name.slice(1)));
+    const affectedMore = `${hit.length ? esc(hitNames.charAt(0).toUpperCase() + hitNames.slice(1)) + '. ' : ''}${unk.length ? `${unk.length} group${unk.length === 1 ? '' : 's'} not yet assessed.` : ''}${fig ? ` ${esc(fig)}` : ''}`;
+    // What should we do first?
+    const next = relevant.filter(a => !ticked.has(a.id)).slice(0, 3);
+    const first = next.length ? `<ol>${next.map(a => `<li>${esc(titleOf(a))}</li>`).join('')}</ol>` : (own.layers.acr || own.layers.manual ? '<p>None of the fixes in this report covers what\'s left. See the remaining gaps under Criterion by criterion.</p>' : '<p>Nothing left that the evidence points to. A manual check would show more.</p>');
     $('summary').innerHTML = `
-      <div class="card"><p class="label">Business value</p><p class="big">${t.markets} of ${markets.length}${delta(t.markets, baseTotals.markets)}</p><p class="sub">markets in reach · ranked ${t.rank} of ${t.of}</p></div>
-      <div class="card"><p class="label">User value</p><p class="big">${t.groups} of ${D.groups.length}${delta(t.groups, baseTotals.groups)}</p><p class="sub">user groups can use your product</p></div>
-      <div class="card"><p class="label">Business risk</p><p class="big">${t.lower} of ${jurisdictions.length}${delta(t.lower, baseTotals.lower)}</p><p class="sub">jurisdictions at lower exposure</p></div>`;
+      <section class="answer" aria-labelledby="ans-1"><h2 id="ans-1">Where do we stand?</h2><p class="lead">${stand}</p><p>${standMore}</p>${extra('stand')}${go('tab-business', 'See how you compare')}</section>
+      <section class="answer" aria-labelledby="ans-2"><h2 id="ans-2">Who is affected?</h2><p class="lead">${affected}</p><p>${affectedMore}</p>${extra('affected')}${go('tab-users', 'See who it affects')}</section>
+      <section class="answer" aria-labelledby="ans-3"><h2 id="ans-3">What should we do first?</h2>${first}${extra('first')}<a class="go" href="#actions-title">Plan your fixes</a></section>`;
   }
 
   function renderMarkets(state) {
+    if (!markets.length) {
+      $('markets-h').parentElement.hidden = true;
+      $('business-lede').textContent = ['consumer', 'public'].includes(run.audience)
+        ? `How ${run.product.name} compares with ${run.competitors.length} competitors: what each visibly does about accessibility, and what the same automated checks found on each site.`
+        : 'How you compare with competitors on the evidence available.';
+      return;
+    }
     $('markets').innerHTML = markets.map(m => {
       const now = evalMarket(m, state), was = evalMarket(m, base);
       return `<article class="card"><h3>${esc(m.name)}</h3>
@@ -453,147 +742,392 @@
     }).join('') + `<p class="small" style="grid-column:1/-1">Readiness rules are a guide to what buyers in each market typically expect, not official pass marks.</p>`;
   }
 
-  function renderQuadrant(vals, maxV) {
-    const W = 600, H = 420, x0 = 70, x1 = 580, y0 = 20, y1 = 360, xm = (x0 + x1) / 2, ym = (y0 + y1) / 2;
-    // Effort 1 and 2 sit in the low-effort half, 3 in the high half. Each point starts at its
-    // effort and value, then moves sideways (never across the midline) until it clears the others.
-    const band = { 1: [.08, .3], 2: [.3, .47], 3: [.55, .95] };
-    const start = { 1: .18, 2: .38, 3: .72 };
-    const R = 30, placed = [];
-    const toX = f => x0 + f * (x1 - x0);
-    const pts = relevant.slice().sort((a, b) => vals.get(b.id) - vals.get(a.id)).map(a => {
-      const v = vals.get(a.id), ny = maxV > 0 ? v / maxV : 0;
-      // Each half keeps its top 52 units clear for the quadrant names.
-      const top = ny >= .5, yMin = top ? y0 + 52 : ym + 52, yMax = top ? ym - 16 : y1 - 16;
-      const f = top ? (ny - .5) / .5 : ny / .5;
-      let y = yMax - f * (yMax - yMin);
-      const [lo, hi] = band[a.effort];
-      const tries = [0, 1, -1, 2, -2, 3, -3, 4, -4, 5, -5, 6, -6];
-      let x = toX(start[a.effort]);
-      for (let row = 0; row < 8; row++) {
-        const yy = y + (row % 2 ? 1 : -1) * Math.ceil(row / 2) * R;
-        if (yy < yMin || yy > yMax) continue;
-        const hit = tries.map(t => toX(start[a.effort]) + t * R).find(xx => xx >= toX(lo) && xx <= toX(hi) && placed.every(p => Math.hypot(p.x - xx, p.y - yy) >= R));
-        if (hit !== undefined) { x = hit; y = yy; break; }
-      }
-      const p = { a, x, y }; placed.push(p); return p;
-    });
-    const quadLabel = (x, y, t, s) => `<text x="${x}" y="${y}" font-weight="600" fill="var(--ink)">${t}</text><text x="${x}" y="${y + 17}" font-size="12" fill="var(--muted)">${s}</text>`;
-    const dot = p => {
-      const on = ticked.has(p.a.id), n = number.get(p.a.id);
-      const shape = p.a.kind === 'reporting'
-        ? `<path d="M${p.x} ${p.y - 14}l14 14l-14 14l-14 -14z" fill="${on ? 'var(--accent)' : 'var(--bg)'}" stroke="var(--accent)" stroke-width="1.5"/>`
-        : `<circle cx="${p.x}" cy="${p.y}" r="12" fill="${on ? 'var(--accent)' : 'var(--bg)'}" stroke="var(--accent)" stroke-width="1.5"/>`;
-      return `<g class="dot" data-toggle="${p.a.id}">${shape}<text x="${p.x}" y="${p.y + 4}" text-anchor="middle" font-size="12" font-weight="700" fill="${on ? 'var(--on-accent)' : 'var(--accent)'}">${n}</text></g>`;
-    };
-    const rows = pts.slice().sort((p, q) => number.get(p.a.id) - number.get(q.a.id));
+  // ---- Market map: conformance (x) against accessibility maturity (y) ---------------------
+  // Maturity is built from visible signals of how seriously a vendor treats accessibility. Each
+  // signal and its weight is shown in the table under the chart, so the score is never a black box.
+  const MATURITY_BUSINESS = [
+    { id: 'acr', label: 'Publishes an ACR', max: 25, score: m => m.hasAcr ? 25 : 0 },
+    { id: 'recent', label: 'ACR from the last 12 months', max: 15, score: m => !m.hasAcr ? 0 : monthsSince(m.acr.date) <= 12 ? 15 : monthsSince(m.acr.date) <= 24 ? 8 : 0 },
+    { id: 'wcag', label: 'Tested against current WCAG (2.2)', max: 15, score: m => !m.hasAcr && !m.manual ? 0 : ({ '2.2': 15, '2.1': 10, '2.0': 5 })[m.acr.wcagVersion] || 0 },
+    { id: 'edition', label: 'ACR edition covers several markets (INT)', max: 10, score: m => !m.hasAcr ? 0 : m.acr.edition === 'INT' ? 10 : m.acr.edition ? 5 : 0 },
+    { id: 'audit', label: 'Independently audited', max: 15, score: m => m.independent ? 15 : 0 },
+    { id: 'coverage', label: 'Assesses every A and AA criterion', max: 10, score: m => Math.round(10 * m.coverage) },
+    { id: 'statement', label: 'Publishes an accessibility statement', max: 10, score: m => m.statement ? 10 : 0 },
+  ];
+  // Consumer businesses almost never publish ACRs, so maturity rests on what their customers can
+  // see: an honest, current statement, independent testing, a way to report problems and, for
+  // businesses with premises, access information for each location.
+  const VENUE = { 'per-venue': 15, chain: 8, brief: 3 };
+  const MATURITY_CONSUMER = [
+    { id: 'statement', label: 'Publishes an accessibility statement', max: 10, score: m => m.st ? 10 : 0 },
+    { id: 'st-recent', label: 'Statement updated in the last 12 months', max: 10, score: m => !m.st ? 0 : monthsSince(m.st.date) <= 12 ? 10 : monthsSince(m.st.date) <= 24 ? 5 : 0 },
+    { id: 'st-wcag', label: 'Statement names WCAG 2.1 or 2.2', max: 10, score: m => ({ '2.2': 10, '2.1': 7 })[m.st?.wcagVersion] || 0 },
+    { id: 'st-issues', label: 'Lists known issues', max: 15, score: m => listsIssues(m.st) ? 15 : 0 },
+    { id: 'st-contact', label: 'Gives a way to report a problem', max: 10, score: m => m.st?.contact ? 10 : 0 },
+    { id: 'audit', label: 'Independently tested (15 if the tester is named)', max: 15, score: m => m.independent ? (m.auditorNamed ? 15 : 8) : 0 },
+    { id: 'venue', label: 'Access information for its locations', max: 15, score: m => VENUE[m.venue] || 0 },
+    { id: 'acr', label: 'Publishes full conformance results (ACR)', max: 15, score: m => m.hasAcr ? 15 : 0 },
+  ].filter(x => x.id !== 'venue' || everyone.some(v => v.venueAccess));
+  // Public bodies are judged like consumer services: on what residents can see and use.
+  const MATURITY = ['consumer', 'public'].includes(run.audience) ? MATURITY_CONSUMER : MATURITY_BUSINESS;
+  const MATURITY_MAX = MATURITY.reduce((n, x) => n + x.max, 0);
+  const isSelf = a => !a || /self|internal|in-house/i.test(a);
+  function maturity(v, state) {
+    const you = v === own;
+    const acr = you ? state.acr : (v.acr || {});
+    const hasAcr = you ? !!(own.layers.acr || state.acr.published) : !!v.layers.acr;
+    const claimed = v.layers.acr || v.layers.manual || {};
+    const coverage = Math.min(1, Object.keys(claimed).filter(id => crit.has(id) && !crit.get(id).removed).length / current22.length);
+    const st = you ? state.statement : v.statement;
+    const auditor = (hasAcr && !isSelf(acr.auditor) && acr.auditor) || (st && !isSelf(st.auditor) && st.auditor) || '';
+    const m = { acr, hasAcr: hasAcr || (you && !!v.layers.manual && run.audience === 'consumer'), manual: !!v.layers.manual, coverage, statement: !!st, st,
+      independent: !!auditor, auditorNamed: !!auditor && !/not named|unnamed/i.test(auditor), venue: v.venueAccess?.level };
+    const parts = MATURITY.map(s => ({ ...s, got: s.score(m) }));
+    return { total: Math.round(parts.reduce((n, p) => n + p.got, 0) * 100 / MATURITY_MAX), parts };
+  }
+  // Conformance needs claims of support (an ACR or manual check). Statements and automated scans can
+  // only show failures, so a vendor with just those would wrongly sit at 0%: they're listed, not plotted.
+  function conformance(v, state) {
+    const you = v === own;
+    if (!v.layers.acr && !v.layers.manual) return null;
+    const sc = score(you ? state.ratings : v.ratings);
+    return sc.assessed ? { ...sc, limited: sc.assessed < 20 } : null;
+  }
+
+  // With no ACR or manual check for anyone, conformance can't be placed on an axis, so an empty grid
+  // would say nothing. Rank on maturity alone instead, which every vendor has.
+  function renderMaturityOnly(pts, start) {
+    $('quad-h').textContent = 'Accessibility maturity';
+    $('quad-sub').textContent = MATURITY_MAX === 100 ? 'Scored out of 100 from visible signals; the table below shows how.' : `Scored from visible signals and scaled to 100 (the signals add up to ${MATURITY_MAX}); the table below shows how.`;
+    const tick = got => got ? '<span class="ok" aria-hidden="true">✓</span>' : '<span class="small" aria-hidden="true">–</span>';
+    const rows = pts.slice().sort((a, b) => (b.m.total - a.m.total) || (a.you ? -1 : b.you ? 1 : 0));
+    const you = pts.find(p => p.you);
+    const moved = you && you.m.total !== start.m.total;
     $('quad').innerHTML = `<div class="quad">
-      <svg viewBox="0 0 ${W} ${H}" role="img" aria-labelledby="quad-title quad-desc" font-family="inherit" font-size="13">
-        <title id="quad-title">Improvements by effort and business value</title>
-        <desc id="quad-desc">Each numbered point is an improvement from the list. Points high and to the left are quick wins. The same information is in the table below.</desc>
-        <rect x="${x0}" y="${y0}" width="${xm - x0}" height="${ym - y0}" fill="var(--accent-tint)"/>
-        <rect x="${x0}" y="${y0}" width="${x1 - x0}" height="${y1 - y0}" fill="none" stroke="var(--muted)"/>
-        <line x1="${xm}" x2="${xm}" y1="${y0}" y2="${y1}" stroke="var(--rule)" stroke-width="1.5"/>
-        <line x1="${x0}" x2="${x1}" y1="${ym}" y2="${ym}" stroke="var(--rule)" stroke-width="1.5"/>
-        ${quadLabel(x0 + 12, y0 + 22, 'Quick wins', 'Do first')}${quadLabel(xm + 12, y0 + 22, 'Big bets', 'Plan into the roadmap')}
-        ${quadLabel(x0 + 12, ym + 22, 'Fill-ins', 'When convenient')}${quadLabel(xm + 12, ym + 22, 'Reconsider', 'Low return for the effort')}
-        <text x="${(x0 + x1) / 2}" y="${H - 22}" text-anchor="middle" font-weight="600" fill="var(--ink)">Effort</text>
-        <text x="${x0}" y="${y1 + 20}" font-size="12" fill="var(--muted)">Low</text><text x="${x1}" y="${y1 + 20}" text-anchor="end" font-size="12" fill="var(--muted)">High</text>
-        <text transform="translate(24 ${ym}) rotate(-90)" text-anchor="middle" font-weight="600" fill="var(--ink)">Business value</text>
-        <text x="${x0 - 8}" y="${y0 + 12}" text-anchor="end" font-size="12" fill="var(--muted)">High</text><text x="${x0 - 8}" y="${y1}" text-anchor="end" font-size="12" fill="var(--muted)">Low</text>
-        <g aria-hidden="true">${pts.map(dot).join('')}</g>
-      </svg>
-      <p class="small">Circles are code, design or content changes; diamonds are reporting decisions. Filled shapes are ticked. Value combines markets brought into reach, position gained and ratings raised, relative to the best option.</p>
-      <details><summary class="small" style="min-height:44px;display:flex;align-items:center;cursor:pointer">Show as a table</summary>
-        <div class="table-wrap"><table><caption>Improvements by effort and value</caption>
-        <thead><tr><th scope="col">#</th><th scope="col">Improvement</th><th scope="col">Effort</th><th scope="col">Value (0 to 100)</th><th scope="col">Quadrant</th><th scope="col">Ticked</th></tr></thead>
-        <tbody>${rows.map(p => `<tr><td>${number.get(p.a.id)}</td><th scope="row">${esc(p.a.title)}</th><td>${EFFORT[p.a.effort]}</td><td>${maxV > 0 ? Math.round(vals.get(p.a.id) / maxV * 100) : 0}</td><td>${quadrantOf(p.a, vals.get(p.a.id), maxV)}</td><td>${ticked.has(p.a.id) ? 'Yes' : 'No'}</td></tr>`).join('')}</tbody></table></div>
+      <p>No vendor here, you included, has an ACR or a manual check, so conformance can't be measured: statements and automated scans only show failures. Instead, this compares accessibility maturity: what each ${run.audience === 'consumer' ? 'business' : run.audience === 'public' ? 'organisation' : 'vendor'} visibly does about accessibility.</p>
+      <div class="table-wrap"><table class="mbar"><caption>Accessibility maturity (0 to 100), highest first</caption>
+        <thead><tr><th scope="col">Vendor</th><th scope="col">Maturity</th></tr></thead>
+        <tbody>${rows.map(p => `<tr${p.you ? ' class="you"' : ''}><th scope="row">${esc(p.v.name)}${p.you ? ' <span class="small">(you)</span>' : ''}</th>
+          <td><span class="mbar-row"><span class="mbar-track" aria-hidden="true"><span class="mbar-fill" style="width:${p.m.total}%"></span></span><span class="mbar-n">${p.m.total}${p.you && moved ? ` <span class="was">was ${start.m.total}</span>` : ''}</span></span></td></tr>`).join('')}</tbody></table></div>
+      <p class="small">Publishing an ACR (VPAT), or doing the manual check for your own product, would put you on the conformance chart. Until competitors publish ACRs, they can't be placed on it.</p>
+      <details><summary class="small" style="min-height:44px;display:flex;align-items:center;cursor:pointer">How maturity is scored</summary>
+        <div class="table-wrap"><table><caption>Maturity signals by vendor</caption>
+        <thead><tr><th scope="col">Vendor</th><th scope="col">Maturity</th>${MATURITY.map(s => `<th scope="col">${esc(s.label)} <span class="small">(${s.max})</span></th>`).join('')}</tr></thead>
+        <tbody>${rows.map(p => `<tr><th scope="row">${esc(p.v.name)}${p.you ? ' <span class="small">(you)</span>' : ''}</th><td>${p.m.total}</td>${p.m.parts.map(x => `<td>${x.got ? x.got : ''} ${tick(x.got)}<span class="visually-hidden">${x.got ? `${x.got} of ${x.max}` : 'no'}</span></td>`).join('')}</tr>`).join('')}</tbody></table></div>
       </details></div>`;
   }
 
+  function renderMarketMap(state) {
+    const W = 640, H = 470, x0 = 80, x1 = 610, y0 = 24, y1 = 400;
+    const pts = everyone.map(v => ({ v, you: v === own, c: conformance(v, state), m: maturity(v, state) }));
+    const start = { c: conformance(own, base), m: maturity(own, base) };
+    if (!pts.some(p => p.c)) return renderMaturityOnly(pts, start);
+    const plotted = pts.filter(p => p.c);
+    const notPlotted = pts.filter(p => !p.c);
+    const median = xs => { const s = xs.slice().sort((a, b) => a - b), k = s.length >> 1; return s.length ? (s.length % 2 ? s[k] : (s[k - 1] + s[k]) / 2) : 0; };
+    // Zoom the conformance axis to where the vendors are, in 10% steps; maturity always runs 0 to 100.
+    const shares = plotted.map(p => p.c.share * 100).concat(start.c ? [start.c.share * 100] : []);
+    const lo = Math.max(0, Math.min(60, Math.floor((Math.min(...shares, 100) - 8) / 10) * 10));
+    const X = pct => x0 + (pct - lo) / (100 - lo) * (x1 - x0), Y = score => y1 - score / 100 * (y1 - y0);
+    // Midlines = the median of your competitors, so the quadrants answer "how do I compare with them?"
+    const rivals = plotted.filter(p => !p.you);
+    const mx = rivals.length ? median(rivals.map(p => p.c.share * 100)) : 80;
+    const my = rivals.length ? median(rivals.map(p => p.m.total)) : 50;
+    const xm = X(Math.min(97, Math.max(lo + 3, mx))), ym = Y(Math.min(92, Math.max(8, my)));
+    const quadOf = p => (p.c.share * 100 >= mx ? (p.m.total >= my ? 'Leader' : 'Good results, less evidence') : (p.m.total >= my ? 'Committed, closing gaps' : 'Falling behind'));
+    const ticks = []; for (let t = lo; t <= 100; t += 10) ticks.push(t);
+
+    // Labels sit to the right of their point; if they'd collide, they move down, then to the left.
+    const placed = [];
+    const marks = plotted.slice().sort((a, b) => (a.you ? 1 : 0) - (b.you ? 1 : 0)).map(p => {
+      const x = X(p.c.share * 100), y = Y(p.m.total), w = 7.2 * (p.v.name.length + (p.you ? 6 : 0));
+      let lx = x + 14, ly = y + 4, anchor = 'start';
+      const clash = (ax, ay) => placed.some(q => Math.abs(q.y - ay) < 15 && ax < q.x2 && ax + w > q.x1);
+      if (lx + w > x1 + 24 || clash(lx, ly)) { lx = x - 14; anchor = 'end'; }
+      for (let i = 0; i < 6 && clash(anchor === 'end' ? lx - w : lx, ly); i++) ly += 15;
+      placed.push({ x1: anchor === 'end' ? lx - w : lx, x2: anchor === 'end' ? lx : lx + w, y: ly });
+      return { ...p, x, y, lx, ly, anchor };
+    });
+    const markOf = p => p.you
+      ? `<path d="M${p.x} ${p.y - 11}l11 11l-11 11l-11 -11z" fill="var(--accent)" stroke="var(--accent)" stroke-width="1.5"/>`
+      : `<circle cx="${p.x}" cy="${p.y}" r="7" fill="${p.c.limited ? 'var(--bg)' : 'var(--muted)'}" stroke="var(--muted)" stroke-width="1.5"${p.c.limited ? ' stroke-dasharray="3 2"' : ''}/>`;
+    const moved = start.c && (Math.abs(start.c.share - (pts.find(p => p.you).c?.share || 0)) > .001 || start.m.total !== maturity(own, state).total);
+    const youNow = marks.find(p => p.you);
+    let trail = '';
+    if (moved && youNow) {
+      const sx = X(start.c.share * 100), sy = Y(start.m.total);
+      trail = `<path d="M${sx} ${sy - 9}l9 9l-9 9l-9 -9z" fill="none" stroke="var(--accent)" stroke-width="1.5" stroke-dasharray="3 2"/>
+        <line x1="${sx}" y1="${sy}" x2="${youNow.x}" y2="${youNow.y}" stroke="var(--accent)" stroke-width="1.5" marker-end="url(#map-arrow)" opacity=".8"/>`;
+    }
+    const q = (x, y, t, anchor) => `<text x="${x}" y="${y}" text-anchor="${anchor}" font-weight="600" font-size="12.5" fill="var(--muted)">${t}</text>`;
+    const desc = marks.map(p => `${p.v.name}${p.you ? ' (you)' : ''}: ${Math.round(p.c.share * 100)}% conformance, maturity ${p.m.total}`).join('; ');
+
+    const rows = pts.slice().sort((a, b) => (b.m.total - a.m.total) || ((b.c?.share || 0) - (a.c?.share || 0)));
+    const tick = got => got ? '<span class="ok" aria-hidden="true">✓</span>' : '<span class="small" aria-hidden="true">–</span>';
+    $('quad').innerHTML = `<div class="quad">
+      <svg viewBox="0 0 ${W} ${H}" role="img" aria-labelledby="map-title map-desc" font-family="inherit" font-size="13">
+        <title id="map-title">Conformance and accessibility maturity, you and your competitors</title>
+        <desc id="map-desc">${esc(desc)}. The table below has the same information.</desc>
+        <defs><marker id="map-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--accent)"/></marker></defs>
+        <rect x="${xm}" y="${y0}" width="${x1 - xm}" height="${ym - y0}" fill="var(--accent-tint)"/>
+        <g stroke="var(--rule)">${ticks.map(t => `<line x1="${X(t)}" x2="${X(t)}" y1="${y1}" y2="${y1 + 5}"/>`).join('')}</g>
+        <rect x="${x0}" y="${y0}" width="${x1 - x0}" height="${y1 - y0}" fill="none" stroke="var(--muted)"/>
+        <line x1="${xm}" x2="${xm}" y1="${y0}" y2="${y1}" stroke="var(--rule)" stroke-width="1.5" stroke-dasharray="5 4"/>
+        <line x1="${x0}" x2="${x1}" y1="${ym}" y2="${ym}" stroke="var(--rule)" stroke-width="1.5" stroke-dasharray="5 4"/>
+        ${q(x1 - 10, y0 + 20, 'Leaders', 'end')}${q(x0 + 10, y0 + 20, 'Committed, closing gaps', 'start')}
+        ${q(x1 - 10, y1 - 12, 'Good results, less evidence', 'end')}${q(x0 + 10, y1 - 12, 'Falling behind', 'start')}
+        ${ticks.map(t => `<text x="${X(t)}" y="${y1 + 20}" text-anchor="middle" font-size="12" fill="var(--muted)">${t}%</text>`).join('')}
+        <text x="${(x0 + x1) / 2}" y="${H - 16}" text-anchor="middle" font-weight="600" fill="var(--ink)">Conformance: share of assessed criteria supported</text>
+        ${[0, 25, 50, 75, 100].map(t => `<text x="${x0 - 8}" y="${Y(t) + 4}" text-anchor="end" font-size="12" fill="var(--muted)">${t}</text>`).join('')}
+        <text transform="translate(26 ${(y0 + y1) / 2}) rotate(-90)" text-anchor="middle" font-weight="600" fill="var(--ink)">Accessibility maturity (0 to 100)</text>
+        ${trail}
+        ${marks.map(p => `<g>${markOf(p)}<text x="${p.lx}" y="${p.ly}" text-anchor="${p.anchor}" font-size="13"${p.you ? ' font-weight="700"' : ''} fill="var(--ink)">${esc(p.v.name)}${p.you ? ' (you)' : ''}</text></g>`).join('')}
+      </svg>
+      <p class="small">Conformance comes from each vendor's ACR or a manual check. Maturity scores what each vendor visibly does: publishing a recent, complete ACR, independent audits and an accessibility statement. Dashed lines mark the median of your competitors, so the quadrants show how you compare with them. ${marks.some(p => p.c.limited) ? 'Hollow circles have fewer than 20 rated criteria, so their position is less certain. ' : ''}${moved ? 'The dashed diamond shows where you started; the arrow shows the effect of the improvements you\'ve ticked.' : 'Tick improvements to see your position move.'}</p>
+      ${notPlotted.length ? `<p class="small"><strong>Not plotted:</strong> ${notPlotted.map(p => `${esc(p.v.name)}${p.you ? ' (you)' : ''} (maturity ${p.m.total})`).join(', ')}. No ACR or manual check, so conformance can't be measured: statements and automated scans only show failures.</p>` : ''}
+      <details><summary class="small" style="min-height:44px;display:flex;align-items:center;cursor:pointer">Show as a table, with how maturity is scored</summary>
+        <div class="table-wrap"><table><caption>Conformance and maturity by vendor</caption>
+        <thead><tr><th scope="col">Vendor</th><th scope="col">Conformance</th><th scope="col">Maturity</th><th scope="col">Quadrant</th>${MATURITY.map(s => `<th scope="col">${esc(s.label)} <span class="small">(${s.max})</span></th>`).join('')}</tr></thead>
+        <tbody>${rows.map(p => `<tr><th scope="row">${esc(p.v.name)}${p.you ? ' <span class="small">(you)</span>' : ''}</th><td>${p.c ? Math.round(p.c.share * 100) + '%' + (p.c.limited ? ' <span class="small">(limited evidence)</span>' : '') : '<span class="small">Not measured</span>'}</td><td>${p.m.total}</td><td>${p.c && rivals.length ? quadOf(p) : '—'}</td>${p.m.parts.map(x => `<td>${x.got ? x.got : ''} ${tick(x.got)}<span class="visually-hidden">${x.got ? `${x.got} of ${x.max}` : 'no'}</span></td>`).join('')}</tr>`).join('')}</tbody></table></div>
+      </details></div>`;
+  }
+
+  const picker = (name, legend, opts, current) => `<fieldset class="picker"><legend>${legend}</legend>${opts.map(o =>
+    `<label><input type="radio" name="${name}" value="${esc(o.id)}"${o.id === current ? ' checked' : ''}>${esc(o.name)}</label>`).join('')}</fieldset>`;
+
   function renderPosition(state) {
-    const rows = positionTable(state);
-    $('position').innerHTML = `<p class="small">Share of assessed WCAG 2.2 A and AA criteria rated Supports (Partially supports counts as half). Vendors assess different scopes and draw the line between "Partially" and "Does not" differently, so treat this as a rough guide, not a ranking.</p>
-      <div class="table-wrap"><table><caption>Position by share of criteria supported</caption>
-      <thead><tr><th scope="col">Rank</th><th scope="col">Vendor</th><th scope="col">Supported</th><th scope="col">"Does not support"</th><th scope="col">Assessed</th><th scope="col">WCAG</th><th scope="col">Edition</th></tr></thead>
-      <tbody>${rows.map((r, i) => `<tr${r.you ? ' class="you-row"' : ''}><td>${i + 1}</td><th scope="row">${esc(r.name)}${r.you ? ' <span class="small">(you)</span>' : ''}</th><td>${Math.round(r.share * 100)}%</td><td>${r.dns}</td><td>${r.assessed}</td><td>${esc(r.acr.wcagVersion || '—')}</td><td>${esc(r.acr.edition || '—')}</td></tr>`).join('')}</tbody></table></div>`;
+    const m = posMethod, rows = positionRows(m, state);
+    const you = r => `${esc(r.name)}${r.you ? ' <span class="small">(you)</span>' : ''}`;
+    const rankCell = r => m.ranked ? `<td>${r.rank || '<span class="small">Not ranked</span>'}</td>` : '';
+    const bar = (n, max, label) => `<span class="mbar-row"><span class="mbar-track" aria-hidden="true"><span class="mbar-fill" style="width:${max ? Math.max(0, Math.min(100, n / max * 100)) : 0}%"></span></span><span class="mbar-n">${label}</span></span>`;
+    const maxFails = Math.max(1, ...rows.filter(r => r.ok).map(r => r.fails));
+    const why = v => { const p = (v.automated?.pages || []).find(x => !pageOk(x)); return p ? (p.blocked ? ': the site refused automated access' : ': the scan failed') : ''; };
+    const missing = v => SCAN_LABELS.filter(l => !scanned(v).some(p => p.label === l));
+    const none = r => `<td colspan="5" class="small">${m.id === 'acr' ? 'No public ACR' : m.id === 'automated' ? (scanned(r.v).length ? `Not ranked: the ${esc(joinAnd(missing(r.v)))} page${missing(r.v).length === 1 ? '' : 's'} couldn't be scanned${why(r.v)}` : 'Not scanned' + why(r.v)) : m.tp ? `Not scored by ${esc(m.tp)}` : 'No statement could be read'}</td>`;
+    let intro, head, cells;
+    if (m.id === 'acr') {
+      intro = 'Share of assessed WCAG 2.2 A and AA criteria rated Supports in each vendor\'s ACR (Partially supports counts as half). Vendors assess different scopes and draw the line between "Partially" and "Does not" differently, so treat this as a rough guide.';
+      head = '<th scope="col">Supported</th><th scope="col">"Does not support"</th><th scope="col">Assessed</th><th scope="col">WCAG</th><th scope="col">Edition</th>';
+      cells = r => `<td>${bar(r.share * 100, 100, Math.round(r.share * 100) + '%')}</td><td>${r.dns}</td><td>${r.assessed}</td><td>${esc(r.v.acr?.wcagVersion || '—')}</td><td>${esc(r.v.acr?.edition || '—')}</td>`;
+    } else if (m.id === 'automated') {
+      const blockedRivals = run.competitors.filter(v => v.automated && !m.eligible(v)).length;
+      intro = `The same automated scan (axe-core) of the same page types on every site: ${esc(joinAnd(SCAN_LABELS))}${ownLabels.length && SCAN_LABELS.length < new Set(own.automated.pages.map(p => p.label)).size ? ', the ones that could be scanned on your site' : ''}. Fewer failing criteria ranks higher, then fewer failing elements.${blockedRivals ? ` ${blockedRivals} competitor${blockedRivals === 1 ? '' : 's'} couldn't be scanned on all of these, so ${blockedRivals === 1 ? "isn't" : "aren't"} ranked.` : ''} Automated checks find only part of the issues, so this compares technical basics, not overall accessibility.`;
+      head = '<th scope="col">Failing criteria</th><th scope="col">Failing elements</th><th scope="col">Pages</th><th scope="col">Scanned</th><th scope="col">Tool</th>';
+      cells = r => `<td>${bar(r.fails, maxFails, r.fails)}</td><td>${r.elements}</td><td>${SCAN_LABELS.length} compared <span class="small">(${new Set(scanned(r.v).map(p => p.label)).size} of ${new Set(r.v.automated.pages.map(p => p.label)).size} scanned${hasPhone ? ', desktop and phone' : ''})</span></td><td class="nowrap">${esc(r.v.automated.date || '—')}</td><td>${esc(r.v.automated.tool || '—')}</td>`;
+    } else if (m.tp) {
+      const t0 = everyone.map(v => tpOf(v, m.tp)).find(Boolean);
+      intro = `Scores published by ${esc(m.tp)}${t0?.method ? `: ${esc(t0.method)}` : ''}. Higher ranks higher. This is the publisher's own method, not something this report measured.`;
+      head = '<th scope="col">Score</th><th scope="col">Rating</th><th scope="col">Pages assessed</th><th scope="col">Date</th><th scope="col">Source</th>';
+      cells = r => `<td>${bar(Number(r.t.score), Number(r.t.max) || 100, esc(r.t.score) + (r.t.max ? ' / ' + esc(r.t.max) : ''))}</td><td>${esc(r.t.label || '—')}</td><td>${esc(r.t.pages ?? '—')}</td><td class="nowrap">${esc(r.t.date || '—')}</td><td><a href="${esc(r.t.source)}">Report<span class="visually-hidden"> for ${esc(r.name)}</span></a></td>`;
+    } else if (m.id === 'statement') {
+      intro = 'What each vendor\'s accessibility statement says. Not ranked: some statements list every known problem and others list none, so more disclosed issues often means more thorough testing, not a worse site.';
+      head = '<th scope="col">Criteria with known issues</th><th scope="col">Conformance claim</th><th scope="col">Last tested or updated</th><th scope="col">Tested by</th><th scope="col">Source</th>';
+      cells = r => { const st = r.v.statement; return `<td>${r.fails}</td><td>${esc(st.claim || 'None stated')}</td><td class="nowrap">${esc(st.auditDate || st.date || '—')}</td><td>${esc(st.auditor || '—')}</td><td><a href="${esc(st.source)}">Statement<span class="visually-hidden"> for ${esc(r.name)}</span></a></td>`; };
+    } else {
+      intro = 'Everything known about each vendor, combined. Not ranked, because the evidence differs from vendor to vendor: use a like-for-like method above to rank.';
+      head = '<th scope="col">Criteria with known failures</th><th scope="col">Of which "Does not support"</th><th scope="col">Criteria with any evidence</th><th scope="col">Evidence</th>';
+      cells = r => `<td>${r.fails}</td><td>${r.dns}</td><td>${r.assessed + r.nf}</td><td>${esc(joinAnd(Object.keys(r.v.layers).map(l => ({ acr: 'ACR', manual: 'manual check', statement: 'statement', automated: 'automated scan' })[l]).concat(r.v.statement && !r.v.layers.statement ? ['statement (no issues listed)'] : [], (r.v.thirdParty || []).map(t => t.name))) || 'none')}</td>`;
+    }
+    $('position').innerHTML = `<p class="small">${intro}</p>
+      <div class="table-wrap"><table><caption>Position by ${esc(m.phrase)}</caption>
+      <thead><tr>${m.ranked ? '<th scope="col">Rank</th>' : ''}<th scope="col">Vendor</th>${head}</tr></thead>
+      <tbody>${rows.map(r => `<tr${r.you ? ' class="you"' : ''}>${rankCell(r)}<th scope="row">${you(r)}</th>${r.ok ? cells(r) : none(r)}</tr>`).join('')}</tbody></table></div>
+      ${m.id === 'automated' ? pageGrid(rows) : ''}`;
+  }
+
+  // Where the scan's failures are: vendors down, page types across, failing elements in each cell.
+  // Shade bins are logarithmic because counts run from single figures to hundreds; the number is
+  // always printed, so the shade is only a second cue.
+  const HEAT_BINS = [[0, '0'], [1, '1 to 9'], [10, '10 to 49'], [50, '50 to 199'], [200, '200 or more']];
+  const heatBin = n => HEAT_BINS.reduce((b, [lo], i) => n >= lo ? i : b, 0);
+  function pageGrid(rows) {
+    const labels = [...new Set(everyone.flatMap(v => (v.automated?.pages || []).map(p => p.label)))];
+    const list = rows.filter(r => r.v.automated);
+    if (!labels.length || !list.length) return '';
+    const you = r => `${esc(r.name)}${r.you ? ' <span class="small">(you)</span>' : ''}`;
+    const one = p => {
+      if (!pageOk(p)) return { text: p.blocked ? 'Blocked' : 'Not scanned', n: -1 };
+      const n = nodesOf(p), k = p.violations.length;
+      return { text: `<strong>${n}</strong> <span class="heat-sub">${k ? `in ${k} rule${k === 1 ? '' : 's'}` : ''}</span>`, n };
+    };
+    const cell = ps => {
+      if (!ps.length) return '<td class="small">Not in scan</td>';
+      const d = ps.find(p => p.viewport !== 'mobile'), m = ps.find(p => p.viewport === 'mobile');
+      const parts = [d && one(d), m && one(m)].filter(Boolean), n = Math.max(...parts.map(x => x.n));
+      if (n < 0) return `<td class="small">${parts[0].text}</td>`;
+      const lines = hasPhone ? [d && `${one(d).text}<span class="heat-sub"> desktop</span>`, m && `${one(m).text}<span class="heat-sub"> phone</span>`].filter(Boolean).join('<br>') : parts[0].text;
+      return `<td class="heat h${heatBin(n)}">${lines}</td>`;
+    };
+    return `<h3 style="margin-top:1.5rem">Where the scan found failures</h3>
+      <p class="small">Failing elements on each page the scan checked${hasPhone ? ', at desktop and phone size; the shade follows the higher count' : ''}. One problem in a shared template, such as low-contrast text in a footer, can repeat hundreds of times, so look at the number of rules as well as the count.</p>
+      <div class="table-wrap"><table><caption>Failing elements by vendor and page</caption>
+      <thead><tr><th scope="col">Vendor</th>${labels.map(l => `<th scope="col">${esc(l.charAt(0).toUpperCase() + l.slice(1))}</th>`).join('')}</tr></thead>
+      <tbody>${list.map(r => `<tr${r.you ? ' class="you"' : ''}><th scope="row">${you(r)}</th>${labels.map(l => cell(r.v.automated.pages.filter(p => p.label === l))).join('')}</tr>`).join('')}</tbody></table></div>
+      <ul class="heat-legend small" aria-label="Shading key">${HEAT_BINS.map(([, t], i) => `<li><span class="sw heat h${i}" aria-hidden="true"></span>${t} failing elements</li>`).join('')}</ul>`;
+  }
+
+  // Sourced figures on how many people have access needs, for the markets this report covers.
+  function renderAudience() {
+    const sets = jurisdictions.map(j => ({ j, a: D.audience?.[j.id] })).filter(x => x.a?.figures?.length);
+    // Sector figures found during the run (e.g. activity levels for a gym chain) come from run.audienceFigures.
+    if ((run.audienceFigures || []).length) sets.push({ j: { name: 'In your sector' }, a: { figures: run.audienceFigures } });
+    if (!sets.length || run.audience === 'business') { $('audience').innerHTML = ''; return; }
+    $('audience').innerHTML = `<section class="block" aria-labelledby="aud-h"><h2 id="aud-h">How many people this affects</h2>${sets.map(({ j, a }) => `
+      ${sets.length > 1 ? `<h3>${esc(j.name.charAt(0).toUpperCase() + j.name.slice(1))}</h3>` : ''}
+      <div class="figs">${a.figures.map(f => `<div class="fig"><span class="num">${esc(f.value)}</span><p>${esc(f.label)}</p><p class="small">${esc(f.publisher)}, ${esc(f.year)}. <a href="${esc(f.source)}">Source<span class="visually-hidden">: ${esc(f.label)}</span></a>${f.caveat ? ` ${esc(f.caveat)}` : ''}</p></div>`).join('')}</div>`).join('')}
+      <p class="small">These figures describe the population, not your customers: they show how big each group is, not how many of your visitors are affected.</p></section>`;
   }
 
   function renderGroups(state) {
+    const n = run.competitors.length;
     $('groups').innerHTML = D.groups.map(g => {
       const now = groupStatus(g, state.ratings), was = groupStatus(g, base.ratings);
+      const rv = run.competitors.map(v => ({ name: v.name, s: groupStatus(g, v.ratings || {}) }));
+      const by = k => rv.filter(x => x.s.key === k).map(x => esc(x.name));
+      const part = (k, verb) => { const xs = by(k); return xs.length ? `${xs.length} ${verb}${xs.length <= 4 ? `: ${joinAnd(xs)}` : ''}` : ''; };
+      const rivalLine = n ? [part('bad', 'blocked'), part('warn', 'struggle'), part('good', 'can use it'), part('unknown', 'not fully assessed')].filter(Boolean) : [];
       const gaps = now.blocking.map(id => `<li>${pill(state.ratings[id])}<span>${esc(critName(id))}</span></li>`).join('');
       return `<article class="card"><h3>${esc(g.name)}</h3>
         <p>${status(now)}${now.text !== was.text ? ` <span class="was">was ${esc(was.text.toLowerCase())}</span>` : ''}</p>
         <p class="small">${esc(g.who)} <em>Also helps: ${esc(g.situational.charAt(0).toLowerCase() + g.situational.slice(1))}</em></p>
         ${gaps ? `<p class="small" style="margin:.5rem 0 0"><strong>Remaining barriers</strong></p><ul class="barriers">${gaps}</ul>` : '<p class="small">No remaining barriers among the key criteria for this group.</p>'}
+        ${rivalLine.length ? `<p class="small rivals"><strong>Your ${n} competitors:</strong> ${rivalLine.join('; ')}.</p>` : ''}
       </article>`;
     }).join('') + `<p class="small" style="grid-column:1/-1">Groups and their key criteria are based on <a href="${esc(D.groupsSource)}">W3C's Diverse Abilities and Barriers</a>.</p>`;
   }
 
+  // A consumer-only business isn't covered by public-sector procurement rules, so those are left out.
+  const forAudience = x => typeof x === 'string' || !x.audiences || !['consumer', 'public'].includes(run.audience) || x.audiences.includes(run.audience);
+  const textOf = x => typeof x === 'string' ? x : x.text;
   function renderRisk(state) {
+    const strong = !!(own.layers.acr || own.layers.manual);
     $('risk').innerHTML = jurisdictions.map(j => {
       const now = exposure(j, state.ratings), was = exposure(j, base.ratings);
+      const laws = j.laws.filter(forAudience), cons = j.consequences.filter(forAudience);
       return `<article class="card"><h3>${esc(j.name)}</h3>
         <p>${status(now)}${now.text !== was.text ? ` <span class="was">was ${esc(was.text.toLowerCase())}</span>` : ''}</p>
-        <p class="small">Against WCAG ${esc(j.standardWcag)} A and AA: ${now.dns} "Does not support", ${now.ps} "Partially supports".</p>
+        <p class="small">Against WCAG ${esc(j.standardWcag)} A and AA: ${now.dns} "Does not support", ${now.ps} "Partially supports".${strong ? '' : ' Based only on known failures from your statement and the automated scan; most criteria haven\'t been assessed, so real exposure could be higher or lower.'}</p>
         <p class="small" style="margin:.5rem 0 .25rem"><strong>Laws and rules</strong></p>
-        <ul class="small" style="margin:0;padding-left:1.1rem">${j.laws.map(l => `<li><a href="${esc(l.source)}">${esc(l.name)}</a>: ${esc(l.appliesTo)}</li>`).join('')}</ul>
+        <ul class="small" style="margin:0;padding-left:1.1rem">${laws.map(l => `<li><a href="${esc(l.source)}">${esc(l.name)}</a>: ${esc(l.appliesTo)}</li>`).join('')}</ul>
         <p class="small" style="margin:.5rem 0 .25rem"><strong>Possible consequences</strong></p>
-        <ul class="small" style="margin:0;padding-left:1.1rem">${j.consequences.map(c => `<li>${esc(c)}</li>`).join('')}</ul>
+        <ul class="small" style="margin:0;padding-left:1.1rem">${cons.map(c => `<li>${esc(textOf(c))}</li>`).join('')}</ul>
         <p class="small" style="margin-top:.5rem"><strong>Penalties:</strong> ${esc(j.penalties.summary)}${j.penalties.verified ? '' : '<span class="unverified">Unverified</span>'}</p>
       </article>`;
     }).join('');
   }
 
+  const layerOpts = ['combined', 'acr', 'statement', 'automated'].filter(l => l === 'combined' || everyone.some(v => v.layers[l])).map(l => ({ id: l, name: LAYER_NAME[l] }));
+  let cmpLayer = 'combined';
   function renderCompare(state) {
-    const vendors = run.competitors;
-    const head = `<tr><th scope="col">Criterion</th><th scope="col" class="you">${esc(run.product.name)} (you)</th>${vendors.map(v => `<th scope="col">${esc(v.name)}</th>`).join('')}</tr>`;
+    const vendors = run.competitors, L = cmpLayer;
+    const mine = ratingsIn(own, L, state), mineWas = L === 'combined' ? own.ratings : (own.layers[L] || {});
+    const withLayer = vendors.filter(v => has(v, L));
+    const failing = c => withLayer.filter(v => ['PS', 'DNS'].includes(ratingsIn(v, L, state)[c.id])).length;
+    const fails = c => ['PS', 'DNS'].includes(mine[c.id]) || mine[c.id] !== mineWas[c.id] || failing(c) > 0;
+    const anyFails = D.criteria.some(fails);
+    const only = $('cmp-only').checked && anyFails;
+    const shown = D.criteria.filter(c => !only || fails(c));
+    $('cmp-count').textContent = only ? `Showing ${shown.length} of ${D.criteria.length} criteria.` : anyFails ? `Showing all ${D.criteria.length} criteria.` : 'No vendor has a known failure in this view, so all criteria are shown.';
+    const head = `<tr><th scope="col">Criterion</th><th scope="col" class="you">${esc(run.product.name)} (you)</th><th scope="col">Competitors with a known failure</th>${vendors.map(v => `<th scope="col">${esc(v.name)}${has(v, L) ? '' : ' <span class="small">(none)</span>'}</th>`).join('')}</tr>`;
     const body = ['A', 'AA'].map(level => {
-      const list = D.criteria.filter(c => c.level === level);
-      return `<tr class="group-row"><th scope="rowgroup" colspan="${vendors.length + 2}">Level ${level}</th></tr>` + list.map(c => {
-        const cur = state.ratings[c.id], was = run.own.ratings[c.id];
+      const list = shown.filter(c => c.level === level);
+      if (!list.length) return '';
+      return `<tr class="group-row"><th scope="rowgroup" colspan="${vendors.length + 3}">Level ${level}</th></tr>` + list.map(c => {
+        const cur = mine[c.id], was = mineWas[c.id];
         return `<tr><th scope="row">${c.id} ${esc(c.name)}${c.removed ? ` <span class="small">(removed in ${c.removed})</span>` : c.since !== '2.0' ? ` <span class="small">(WCAG ${c.since})</span>` : ''}</th>
-          <td class="you">${pill(cur, cur !== was)}</td>${vendors.map(v => `<td>${pill((v.ratings || {})[c.id])}</td>`).join('')}</tr>`;
+          <td class="you">${pill(cur, cur !== was)}</td><td class="nowrap">${withLayer.length ? `${failing(c)} of ${withLayer.length}` : '—'}</td>${vendors.map(v => `<td>${pill(ratingsIn(v, L, state)[c.id])}</td>`).join('')}</tr>`;
       }).join('');
     }).join('');
-    $('compare').innerHTML = `<div class="table-wrap"><table class="compare"><caption>Conformance by criterion and vendor</caption><thead>${head}</thead><tbody>${body}</tbody></table></div>`;
+    $('compare').innerHTML = `${everyone.length > 4 ? `<p class="small scroll-hint">${everyone.length} vendors: scroll the table sideways to see them all. Criterion names stay in view.</p>` : ''}<div class="table-wrap"><table class="compare"><caption>Conformance by criterion and vendor: ${esc(LAYER_NAME[L].toLowerCase())}</caption><thead>${head}</thead><tbody>${body}</tbody></table></div>`;
+  }
+
+  // One row per vendor, one column per kind of evidence: shows at a glance what each comparison
+  // in the report rests on. Every cell is text; the tick is a second cue, hidden from screen readers.
+  function evidenceGlance() {
+    const yes = t => `<span class="ev yes"><span aria-hidden="true">✓</span> ${t}</span>`;
+    const no = t => `<span class="ev no"><span aria-hidden="true">–</span> ${t}</span>`;
+    const cols = [
+      { name: 'ACR (VPAT)', has: v => !!v.layers.acr, cell: v => v.layers.acr ? yes(`WCAG ${esc(v.acr?.wcagVersion || '?')}${v.acr?.date ? ', ' + esc(v.acr.date) : ''}`) : no('None found') },
+      { name: 'Accessibility statement', has: v => !!v.statement, cell: v => { const st = v.statement; if (!st) return no('None found'); const k = Object.keys(st.ratings || {}).length; return yes(k ? `Issues on ${k} criteri${k === 1 ? 'on' : 'a'}` : 'No issues listed'); } },
+      { name: 'Published index score', has: v => !!(v.thirdParty || []).length, cell: v => (v.thirdParty || []).length ? yes(v.thirdParty.map(t => `${esc(t.name)} ${esc(t.score)}${t.max ? '/' + esc(t.max) : ''}`).join(', ')) : no('None found') },
+      { name: 'Automated scan', has: v => scanned(v).length > 0, cell: v => { const au = v.automated; if (!au) return no('Not run'); const k = scanned(v).length; return k ? yes(`${k} of ${au.pages.length} pages`) : no(`Blocked, 0 of ${au.pages.length} pages`); } },
+      { name: 'Access info for locations', has: v => !!v.venueAccess && v.venueAccess.level !== 'none', cell: v => { const va = v.venueAccess; if (!va) return no('Not checked'); return va.level === 'none' ? no('None found') : yes(({ 'per-venue': 'For each location', chain: 'Chain-wide page', brief: 'Brief mention' })[va.level]); } },
+      { name: 'Manual check', has: v => !!v.manual, cell: v => v.manual ? yes(esc(v.manual.date || 'Done')) : no('Not done') },
+    ].filter(c => c.name !== 'Published index score' || everyone.some(c.has)).filter(c => c.name !== 'Manual check' || everyone.some(c.has)).filter(c => c.name !== 'Access info for locations' || everyone.some(v => v.venueAccess));
+    const headline = cols.map(c => `${everyone.filter(c.has).length} of ${everyone.length} ${({ 'ACR (VPAT)': 'publish an ACR', 'Accessibility statement': 'publish a statement', 'Published index score': 'have an index score', 'Automated scan': 'could be scanned', 'Access info for locations': 'publish access information for their locations', 'Manual check': 'have a manual check' })[c.name]}`);
+    return `<section class="block"><h2>Evidence at a glance</h2>
+      <p class="glance-head">${esc(joinAnd(headline))}.</p>
+      <div class="table-wrap"><table><caption>Kinds of evidence found for each vendor</caption>
+      <thead><tr><th scope="col">Vendor</th>${cols.map(c => `<th scope="col">${c.name}</th>`).join('')}</tr></thead>
+      <tbody>${everyone.map(v => `<tr${v === own ? ' class="you"' : ''}><th scope="row">${esc(v.name)}${v === own ? ' <span class="small">(you)</span>' : ''}</th>${cols.map(c => `<td>${c.cell(v)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>
+      <p class="small">An ACR is the only evidence that can show a criterion is met. Statements and scans show known failures, so rankings compare only vendors with the same kind of evidence.</p></section>`;
   }
 
   function renderAbout() {
-    const all = [{ ...run.own, name: run.product.name + ' (you)' }].concat(run.competitors);
-    const meta = all.map(v => {
+    const rows = [];
+    for (const v of everyone) {
+      const nm = esc(v.name) + (v === own ? ' (you)' : '');
       const a = v.acr || {};
-      return `<tr><th scope="row">${esc(v.name)}</th><td>${esc(v.product || '—')}</td><td>${esc(a.edition || '—')}${a.templateVersion ? ' ' + esc(a.templateVersion) : ''}${a.format === 'non-standard' ? ' <span class="small">(non-standard format)</span>' : ''}</td><td>${esc(a.wcagVersion || '—')}</td><td>${esc(a.date || '—')}</td><td>${esc(a.auditor || '—')}</td><td>${esc(a.scope || '—')}</td><td>${a.source ? `<a href="${esc(a.source)}">ACR<span class="visually-hidden"> for ${esc(v.name)}</span></a>${a.retrieved ? ` <span class="small">read ${esc(a.retrieved)}</span>` : ''}` : '—'}</td></tr>`;
+      if (v.layers.acr) rows.push([nm, `ACR${a.edition ? ', ' + esc(a.edition) + (a.templateVersion ? ' ' + esc(a.templateVersion) : '') : ''}${a.format === 'non-standard' ? ' (non-standard format)' : ''}${a.wcagVersion ? ', WCAG ' + esc(a.wcagVersion) : ''}`, a.date, a.auditor, a.scope, a.source, a.retrieved]);
+      if (v.manual) rows.push([nm, 'Manual check', v.manual.date, v.manual.by, v.manual.scope, null, null]);
+      if (v.statement) { const st = v.statement; rows.push([nm, `Accessibility statement${st.claim ? ': ' + esc(st.claim) : ''}`, st.auditDate || st.date, st.auditor, st.scope, st.source, st.retrieved]); }
+      if (v.automated) { const au = v.automated; rows.push([nm, `Automated scan, ${esc(au.tool)}${scanned(v).length ? '' : ' (blocked: nothing scanned)'}`, au.date, 'This report', au.scope, null, null]); }
+      for (const t of v.thirdParty || []) rows.push([nm, `${esc(t.name)}: ${esc(t.score)}${t.max ? ' / ' + esc(t.max) : ''}${t.label ? ' (' + esc(t.label) + ')' : ''}`, t.date, esc(t.name), t.pages ? `${esc(t.pages)} pages, automated` : '', t.source, t.retrieved]);
+    }
+    const cell = x => esc(x || '—');
+    const meta = rows.map(r => `<tr><th scope="row">${r[0]}</th><td>${r[1]}</td><td class="nowrap">${cell(r[2])}</td><td>${cell(r[3])}</td><td>${cell(r[4])}</td><td>${r[5] ? `<a href="${esc(r[5])}">Source<span class="visually-hidden"> for ${r[0]}</span></a>${r[6] ? ` <span class="small">read ${esc(r[6])}</span>` : ''}` : '—'}</td></tr>`).join('');
+
+    const details = everyone.map(v => {
+      const parts = [];
+      const st = v.statement;
+      if (st) parts.push(`<h3 class="sub-h">Accessibility statement</h3>${Object.keys(st.ratings || {}).length
+        ? `<ul class="plain">${Object.entries(st.ratings).map(([id, r]) => `<li>${pill(r)} ${esc(critName(id))}: “${esc(st.notes[id])}”</li>`).join('')}</ul>`
+        : '<p class="small">The statement lists no known issues.</p>'}${(st.unmapped || []).length ? `<p class="small">Also stated, but not tied to one criterion: ${st.unmapped.map(u => `“${esc(u)}”`).join('; ')}</p>` : ''}`);
+      const au = v.automated;
+      if (au) parts.push(`<h3 class="sub-h">Automated scan</h3><ul class="plain">${au.pages.map(p => `<li><strong>${esc(p.label)}${p.viewport === 'mobile' ? ' (phone)' : hasPhone ? ' (desktop)' : ''}</strong> <a href="${esc(p.url)}">${esc(p.url)}</a>: ${pageOk(p) ? `${p.violations.length} failing rule${p.violations.length === 1 ? '' : 's'}` : esc(p.note || p.error || 'not scanned')}</li>`).join('')}</ul>
+        ${Object.keys(au.notes || {}).length ? `<ul class="plain">${Object.entries(au.notes).map(([id, n]) => `<li>${pill(au.ratings[id])} ${esc(critName(id))}: ${esc(n)}</li>`).join('')}</ul>` : ''}`);
+      if (v.venueAccess) { const va = v.venueAccess; parts.push(`<h3 class="sub-h">Access information for locations</h3><p class="small">${esc(({ 'per-venue': 'For each location', chain: 'A chain-wide page', brief: 'A brief mention', none: 'None found' })[va.level] || '')}${va.quote ? `: “${esc(va.quote)}”` : ''}${va.note ? ` ${esc(va.note)}` : ''}${va.source ? ` <a href="${esc(va.source)}">Source<span class="visually-hidden"> for ${esc(v.name)}</span></a>` : ''}</p>`); }
+      if ((v.notes || []).length) parts.push(`<h3 class="sub-h">Notes</h3><ul class="plain">${v.notes.map(n => `<li>${esc(n)}</li>`).join('')}</ul>`);
+      if (v.conflicts?.length) parts.push(`<h3 class="sub-h">Where the evidence disagrees</h3><ul class="plain">${v.conflicts.map(c => `<li>${esc(critName(c.criterion))}: claimed ${esc(LABEL[c.claimed])}, but the ${esc(LAYER_NAME[c.layer].toLowerCase().replace(/s$/, ''))} shows ${esc(LABEL[c.found])}. The report uses ${esc(LABEL[c.found])}.</li>`).join('')}</ul>`);
+      return parts.length ? `<details class="vendor"><summary>${esc(v.name)}${v === own ? ' (you)' : ''}</summary>${parts.join('')}</details>` : '';
     }).join('');
-    const none = (run.noAcr || []).map(n => `<tr><th scope="row">${esc(n.name)}</th><td>${n.url ? `<a href="${esc(n.url)}">${esc(n.url)}</a>` : '—'}</td><td>${esc(n.notes || '')}</td></tr>`).join('');
-    $('about').innerHTML = `
+
+    const none = (run.noEvidence || []).map(n => `<tr><th scope="row">${esc(n.name)}</th><td>${n.url ? `<a href="${esc(n.url)}">${esc(n.url)}</a>` : '—'}</td><td>${esc(n.notes || '')}</td></tr>`).join('');
+    $('about').innerHTML = `${evidenceGlance()}
       <section class="block"><h2>How this was made</h2>
-        <p>Competitor ratings come only from each vendor's own public Accessibility Conformance Report (ACR, often called a VPAT). Nothing was inferred: where a report doesn't cover a criterion, it shows a dash. ${run.own.source === 'acr' ? 'Your ratings come from your own ACR.' : 'Your ratings are an estimate and should be confirmed by a manual audit.'}</p>
-        <p>Vendors test different things in different ways. Some assess a component library, others the whole product; some use independent auditors, most self-assess. The line between "Partially supports" and "Does not support" is a judgement call, and thorough testing tends to surface more failures. Read the context below before drawing conclusions.</p>
+        <p>Each vendor is shown with the best public evidence that could be found, and every rating says where it came from:</p>
+        <ul>
+          <li><strong>Accessibility Conformance Reports (ACRs, often called VPATs)</strong>: the vendor's own rating of every criterion.</li>
+          <li><strong>Accessibility statements</strong>: each known issue the vendor lists is matched to the WCAG criterion it fails, as Partially supports or Does not support. A statement never shows that something works, so criteria it doesn't mention show a dash.</li>
+          <li><strong>Automated scans</strong>: axe-core run by this report on the same kinds of page on every site. It finds failures it can be sure of; "None found" means no failures were detected, not that the criterion is met. Sites that refused automated access are recorded as blocked, not worked around.</li>
+          <li><strong>Published index scores</strong>: third-party scores, shown as published.</li>
+        </ul>
+        <p>When evidence disagrees, a documented failure takes priority over a claim of support. Rankings use only one like-for-like method at a time.</p>
         ${run.product.summary ? `<p><strong>About ${esc(run.product.name)}:</strong> ${esc(run.product.summary)}</p>` : ''}
       </section>
-      <section class="block"><h2>Report details</h2><div class="table-wrap"><table><caption>What each report covers</caption>
-        <thead><tr><th scope="col">Vendor</th><th scope="col">Product assessed</th><th scope="col">Edition</th><th scope="col">WCAG</th><th scope="col">Date</th><th scope="col">Auditor</th><th scope="col">Scope</th><th scope="col">Source</th></tr></thead>
+      <section class="block"><h2>Evidence used</h2><div class="table-wrap"><table><caption>Evidence for each vendor</caption>
+        <thead><tr><th scope="col">Vendor</th><th scope="col">Evidence</th><th scope="col">Date</th><th scope="col">By</th><th scope="col">Scope</th><th scope="col">Source</th></tr></thead>
         <tbody>${meta}</tbody></table></div></section>
-      ${none ? `<section class="block"><h2>Competitors with no public ACR</h2><p>In procurement that requires an ACR, these vendors would need to produce one, or be excluded.</p><div class="table-wrap"><table><caption>No public ACR found</caption><thead><tr><th scope="col">Vendor</th><th scope="col">Where we looked</th><th scope="col">Notes</th></tr></thead><tbody>${none}</tbody></table></div></section>` : ''}`;
+      ${details ? `<section class="block"><h2>Evidence in detail</h2>${details}</section>` : ''}
+      ${none ? `<section class="block"><h2>Competitors with no usable evidence</h2><p>No ACR or statement could be found or read, and no scan could be made. In procurement that asks for an ACR, these vendors would need to produce one.</p><div class="table-wrap"><table><caption>No usable evidence</caption><thead><tr><th scope="col">Vendor</th><th scope="col">Where we looked</th><th scope="col">Notes</th></tr></thead><tbody>${none}</tbody></table></div></section>` : ''}`;
   }
 
   function renderFooter() {
-    $('disclaimer').innerHTML = `<p><strong>Disclaimer.</strong> Based on vendors' self-reported ACRs${run.own.source !== 'acr' ? ' and an estimate of your own conformance' : ''}. This is a benchmarking aid, not a definitive ranking, a legal assessment or legal advice. Market readiness rules are guidance on typical buyer expectations. Penalty information marked unverified has not been checked against the official source.</p><p>Made with the VPAT Benchmark skill.</p>`;
+    $('disclaimer').innerHTML = `<p><strong>Disclaimer.</strong> Based on vendors' own published reports and statements, automated scans and published third-party scores${own.layers.acr ? '' : ', and partial evidence of your own conformance'}. This is a benchmarking aid, not a definitive ranking, a legal assessment or legal advice. Market readiness rules are guidance on typical buyer expectations. Penalty information marked unverified has not been checked against the official source.</p><p>Made with the VPAT Benchmark skill.</p>`;
   }
 
   function renderAll(announce) {
     const state = apply(ticked);
     const t = totals(state);
-    renderSummary(t);
+    renderSummary(t, state);
     const { vals, maxV } = renderActions(state);
     renderMarkets(state);
-    renderQuadrant(vals, maxV);
+    renderMarketMap(state);
     renderPosition(state);
     renderGroups(state);
     renderRisk(state);
     renderCompare(state);
+    focusableWraps();
     if (announce) $('announcer').textContent = `${announce}. ${t.markets} of ${markets.length} markets in reach, ${t.groups} of ${D.groups.length} user groups can use it, ${t.lower} of ${jurisdictions.length} jurisdictions at lower exposure.`;
   }
 
@@ -607,7 +1141,6 @@
     if (box && document.activeElement !== box) box.focus();
   }
   $('action-list').addEventListener('change', e => { const id = e.target.dataset.action; if (id) toggle(id, e.target.checked); });
-  $('quad').addEventListener('click', e => { const g = e.target.closest('[data-toggle]'); if (g) toggle(g.dataset.toggle, !ticked.has(g.dataset.toggle)); });
   $('reset').addEventListener('click', () => { ticked.clear(); store.set(KEY, '[]'); renderAll('All improvements cleared'); });
 
   // Tabs: arrow keys move between tabs (WAI-ARIA tabs pattern, automatic activation).
@@ -625,6 +1158,13 @@
       e.preventDefault(); select(tabs.at((n + tabs.length) % tabs.length), true);
     });
   });
+  $('summary').addEventListener('click', e => {
+    const a = e.target.closest('a[data-tab]');
+    if (!a) return;
+    e.preventDefault();
+    select($(a.dataset.tab), true);
+    $(a.dataset.tab).scrollIntoView({ block: 'start' });
+  });
   const savedTab = tabs.find(t => t.id === store.get(KEY + ':tab'));
   if (savedTab) select(savedTab, false);
 
@@ -636,8 +1176,16 @@
   toggleBtn.addEventListener('click', () => { root.dataset.theme = isDark() ? 'light' : 'dark'; store.set('vpat-benchmark:theme', root.dataset.theme); syncToggle(); });
   syncToggle();
 
+  $('position-picker').innerHTML = methods.length > 1 ? picker('pos-method', 'Rank by', methods, posMethod.id) : '';
+  $('compare-picker').innerHTML = layerOpts.length > 1 ? picker('cmp-layer', 'Show', layerOpts, cmpLayer) : '';
+  $('position-picker').addEventListener('change', e => { posMethod = methods.find(m => m.id === e.target.value) || posMethod; renderPosition(apply(ticked)); focusableWraps(); });
+  $('cmp-only').addEventListener('change', () => { renderCompare(apply(ticked)); focusableWraps(); });
+  $('compare-picker').addEventListener('change', e => { cmpLayer = e.target.value; renderCompare(apply(ticked)); focusableWraps(); });
+
   renderHeader();
+  renderAudience();
   renderAbout();
+  focusableWraps();
   renderFooter();
   renderAll();
 })();

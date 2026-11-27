@@ -1,0 +1,14 @@
+{
+  "$comment": "Population figures by jurisdiction, shown under 'Who it affects' for consumer reports. Only figures checked at their primary source. 'headline' is one sentence used in the summary. Review yearly: lastReviewed.",
+  "lastReviewed": "2026-11-27",
+  "jurisdictions": {
+    "uk": {
+      "headline": "About 1 in 4 people in the UK are disabled (DWP, 2024 to 2025).",
+      "figures": [
+        { "value": "16.7 million", "label": "disabled people in the UK, 25% of the population (45% of people over pension age)", "year": "2024 to 2025", "publisher": "DWP Family Resources Survey", "source": "https://www.gov.uk/government/statistics/family-resources-survey-financial-year-2024-to-2025/family-resources-survey-financial-year-2024-to-2025" },
+        { "value": "13.5 million", "label": "people aged 65 and over, 19% of the UK population", "year": "mid-2025", "publisher": "ONS population estimates (table MYE1)", "source": "https://www.ons.gov.uk/peoplepopulationandcommunity/populationandmigration/populationestimates/bulletins/annualmidyearpopulationestimates/latest" },
+        { "value": "69%", "label": "of disabled internet users with access needs click away from websites with barriers; their spending elsewhere was estimated at £17.1bn a year", "year": "2019", "publisher": "Click-Away Pound survey", "source": "https://clickawaypound.com/downloads/cap19final0502.pdf", "caveat": "A self-selected online survey of UK retail; the figures are several years old." }
+      ]
+    }
+  }
+}

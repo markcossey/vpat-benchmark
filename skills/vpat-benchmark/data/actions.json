@@ -5,166 +5,422 @@
       "id": "target-size",
       "title": "Give icon buttons and small controls a 24 × 24 px minimum target",
       "detail": "Usually a CSS change: a minimum height and width on icon buttons, or enough spacing around them.",
-      "effort": 1, "kind": "code",
-      "effects": [{ "criterion": "2.5.8", "to": "S" }]
+      "effort": 1,
+      "kind": "code",
+      "effects": [
+        {
+          "criterion": "2.5.8",
+          "to": "S"
+        }
+      ]
     },
     {
       "id": "focus-indicator",
       "title": "Add a clear, high-contrast focus indicator to every control",
       "detail": "A visible outline of at least 3:1 contrast that is never hidden behind sticky headers or panels.",
-      "effort": 1, "kind": "design",
-      "effects": [{ "criterion": "2.4.7", "to": "S" }, { "criterion": "2.4.11", "to": "S" }, { "criterion": "1.4.11", "step": 1 }]
+      "effort": 1,
+      "kind": "design",
+      "effects": [
+        {
+          "criterion": "2.4.7",
+          "to": "S"
+        },
+        {
+          "criterion": "2.4.11",
+          "to": "S"
+        },
+        {
+          "criterion": "1.4.11",
+          "step": 1
+        }
+      ]
     },
     {
       "id": "text-contrast",
       "title": "Raise text colour contrast to at least 4.5:1",
       "detail": "Update colour tokens for body text, placeholders and disabled-looking but active text.",
-      "effort": 1, "kind": "design",
-      "effects": [{ "criterion": "1.4.3", "to": "S" }]
+      "effort": 1,
+      "kind": "design",
+      "effects": [
+        {
+          "criterion": "1.4.3",
+          "to": "S"
+        }
+      ]
     },
     {
       "id": "non-text-contrast",
       "title": "Give borders, icons and chart elements 3:1 contrast",
       "detail": "Input borders, icons that carry meaning, and chart lines or segments need 3:1 against their background.",
-      "effort": 2, "kind": "design",
-      "effects": [{ "criterion": "1.4.11", "to": "S" }, { "criterion": "1.4.1", "step": 1 }]
+      "effort": 2,
+      "kind": "design",
+      "effects": [
+        {
+          "criterion": "1.4.11",
+          "to": "S"
+        },
+        {
+          "criterion": "1.4.1",
+          "step": 1
+        }
+      ]
     },
     {
       "id": "accessible-names",
       "title": "Give every form field and icon button an accessible name",
       "detail": "Visible labels tied to their fields, and names for icon-only buttons that include any visible text.",
-      "effort": 2, "kind": "code",
-      "effects": [{ "criterion": "4.1.2", "step": 1 }, { "criterion": "3.3.2", "to": "S" }, { "criterion": "2.5.3", "to": "S" }, { "criterion": "1.1.1", "step": 1 }]
+      "effort": 2,
+      "kind": "code",
+      "effects": [
+        {
+          "criterion": "4.1.2",
+          "step": 1
+        },
+        {
+          "criterion": "3.3.2",
+          "to": "S"
+        },
+        {
+          "criterion": "2.5.3",
+          "to": "S"
+        },
+        {
+          "criterion": "1.1.1",
+          "step": 1
+        }
+      ]
     },
     {
       "id": "semantic-structure",
       "title": "Use real headings, lists, landmarks and a skip link",
       "detail": "Structure that screen readers can navigate: one h1, ordered headings, landmark regions and a way to skip repeated navigation.",
-      "effort": 2, "kind": "code",
-      "effects": [{ "criterion": "1.3.1", "step": 1 }, { "criterion": "2.4.1", "to": "S" }, { "criterion": "2.4.6", "to": "S" }]
+      "effort": 2,
+      "kind": "code",
+      "effects": [
+        {
+          "criterion": "1.3.1",
+          "step": 1
+        },
+        {
+          "criterion": "2.4.1",
+          "to": "S"
+        },
+        {
+          "criterion": "2.4.6",
+          "to": "S"
+        }
+      ]
     },
     {
       "id": "keyboard-widgets",
-      "title": "Make custom widgets fully keyboard operable",
-      "detail": "Menus, grids, trees, graphs and dialogs follow the ARIA Authoring Practices keyboard patterns, with no traps and a logical focus order.",
-      "effort": 3, "kind": "code",
-      "effects": [{ "criterion": "2.1.1", "to": "S" }, { "criterion": "2.1.2", "to": "S" }, { "criterion": "2.4.3", "to": "S" }, { "criterion": "4.1.2", "step": 1 }]
+      "title": "Make carousels, menus, tabs and other custom controls work with a keyboard",
+      "detail": "Every custom control can be reached with Tab and used with the keys people expect (the ARIA Authoring Practices patterns), scrolling areas can be scrolled with the keyboard, nothing traps focus, and focus moves in a logical order.",
+      "effort": 3,
+      "kind": "code",
+      "effects": [
+        {
+          "criterion": "2.1.1",
+          "to": "S"
+        },
+        {
+          "criterion": "2.1.2",
+          "to": "S"
+        },
+        {
+          "criterion": "2.4.3",
+          "to": "S"
+        },
+        {
+          "criterion": "4.1.2",
+          "step": 1
+        }
+      ]
     },
     {
       "id": "data-tables",
       "title": "Mark up data tables with real headers and captions",
       "detail": "Use table, th and scope (or the grid pattern for interactive grids) so values are announced with their headers.",
-      "effort": 2, "kind": "code",
-      "effects": [{ "criterion": "1.3.1", "step": 1 }, { "criterion": "1.3.2", "to": "S" }]
+      "effort": 2,
+      "kind": "code",
+      "effects": [
+        {
+          "criterion": "1.3.1",
+          "step": 1
+        },
+        {
+          "criterion": "1.3.2",
+          "to": "S"
+        }
+      ]
     },
     {
       "id": "status-messages",
       "title": "Announce loading, results and errors to screen readers",
       "detail": "Live regions for status changes that don't move focus, such as 'Saved' or '42 results'.",
-      "effort": 2, "kind": "code",
-      "effects": [{ "criterion": "4.1.3", "to": "S" }]
+      "effort": 2,
+      "kind": "code",
+      "effects": [
+        {
+          "criterion": "4.1.3",
+          "to": "S"
+        }
+      ]
     },
     {
       "id": "form-errors",
       "title": "Describe form errors in text and suggest how to fix them",
       "detail": "Errors identified in words next to the field, with a suggestion, and a chance to review before important submissions.",
-      "effort": 2, "kind": "code",
-      "effects": [{ "criterion": "3.3.1", "to": "S" }, { "criterion": "3.3.3", "to": "S" }, { "criterion": "3.3.4", "to": "S" }]
+      "effort": 2,
+      "kind": "code",
+      "effects": [
+        {
+          "criterion": "3.3.1",
+          "to": "S"
+        },
+        {
+          "criterion": "3.3.3",
+          "to": "S"
+        },
+        {
+          "criterion": "3.3.4",
+          "to": "S"
+        }
+      ]
     },
     {
       "id": "reflow",
       "title": "Make layouts reflow at 400% zoom without sideways scrolling",
       "detail": "Content works at 320 px wide; data-heavy views such as large tables may scroll in one direction only.",
-      "effort": 3, "kind": "code",
-      "effects": [{ "criterion": "1.4.10", "to": "S" }, { "criterion": "1.4.4", "to": "S" }]
+      "effort": 3,
+      "kind": "code",
+      "effects": [
+        {
+          "criterion": "1.4.10",
+          "to": "S"
+        },
+        {
+          "criterion": "1.4.4",
+          "to": "S"
+        }
+      ]
     },
     {
       "id": "text-spacing",
       "title": "Let people increase text spacing without content being cut off",
       "detail": "Avoid fixed heights on text containers so user styles for line and letter spacing don't clip text.",
-      "effort": 1, "kind": "code",
-      "effects": [{ "criterion": "1.4.12", "to": "S" }]
+      "effort": 1,
+      "kind": "code",
+      "effects": [
+        {
+          "criterion": "1.4.12",
+          "to": "S"
+        }
+      ]
     },
     {
       "id": "hover-content",
       "title": "Make tooltips and popovers dismissible, hoverable and persistent",
       "detail": "Escape closes them, the pointer can move onto them, and they stay until dismissed.",
-      "effort": 1, "kind": "code",
-      "effects": [{ "criterion": "1.4.13", "to": "S" }]
+      "effort": 1,
+      "kind": "code",
+      "effects": [
+        {
+          "criterion": "1.4.13",
+          "to": "S"
+        }
+      ]
     },
     {
       "id": "drag-alternatives",
       "title": "Offer a single-pointer alternative to every drag action",
       "detail": "Buttons or menus to reorder, resize or move items, alongside drag and drop.",
-      "effort": 2, "kind": "code",
-      "effects": [{ "criterion": "2.5.7", "to": "S" }, { "criterion": "2.5.1", "to": "S" }]
+      "effort": 2,
+      "kind": "code",
+      "effects": [
+        {
+          "criterion": "2.5.7",
+          "to": "S"
+        },
+        {
+          "criterion": "2.5.1",
+          "to": "S"
+        }
+      ]
     },
     {
       "id": "captions",
       "title": "Caption videos and provide transcripts and audio description",
       "detail": "Applies to product videos, onboarding and help content.",
-      "effort": 2, "kind": "content",
-      "effects": [{ "criterion": "1.2.1", "to": "S" }, { "criterion": "1.2.2", "to": "S" }, { "criterion": "1.2.3", "to": "S" }, { "criterion": "1.2.5", "to": "S" }]
+      "effort": 2,
+      "kind": "content",
+      "effects": [
+        {
+          "criterion": "1.2.1",
+          "to": "S"
+        },
+        {
+          "criterion": "1.2.2",
+          "to": "S"
+        },
+        {
+          "criterion": "1.2.3",
+          "to": "S"
+        },
+        {
+          "criterion": "1.2.5",
+          "to": "S"
+        }
+      ]
     },
     {
       "id": "alt-text",
       "title": "Write meaningful text alternatives for images and charts",
       "detail": "Short descriptions for informative images, and a summary or data table for charts.",
-      "effort": 2, "kind": "content",
-      "effects": [{ "criterion": "1.1.1", "to": "S" }]
+      "effort": 2,
+      "kind": "content",
+      "effects": [
+        {
+          "criterion": "1.1.1",
+          "to": "S"
+        }
+      ]
     },
     {
       "id": "titles-language",
       "title": "Give every page a unique title and set the page language",
       "detail": "Titles that change with the view in single-page apps, and lang set on the page and on any passages in another language.",
-      "effort": 1, "kind": "code",
-      "effects": [{ "criterion": "2.4.2", "to": "S" }, { "criterion": "3.1.1", "to": "S" }, { "criterion": "3.1.2", "to": "S" }]
+      "effort": 1,
+      "kind": "code",
+      "effects": [
+        {
+          "criterion": "2.4.2",
+          "to": "S"
+        },
+        {
+          "criterion": "3.1.1",
+          "to": "S"
+        },
+        {
+          "criterion": "3.1.2",
+          "to": "S"
+        }
+      ]
     },
     {
       "id": "timeouts",
       "title": "Warn before session timeouts and let people extend them",
       "detail": "At least 20 seconds' warning and a simple way to keep working, plus controls to pause moving content.",
-      "effort": 2, "kind": "code",
-      "effects": [{ "criterion": "2.2.1", "to": "S" }, { "criterion": "2.2.2", "to": "S" }]
+      "effort": 2,
+      "kind": "code",
+      "effects": [
+        {
+          "criterion": "2.2.1",
+          "to": "S"
+        },
+        {
+          "criterion": "2.2.2",
+          "to": "S"
+        }
+      ]
     },
     {
       "id": "authentication",
       "title": "Support password managers and paste at sign-in, and don't ask twice",
       "detail": "No cognitive tests or copy-blocking at sign-in, and previously entered information is reused or selectable.",
-      "effort": 2, "kind": "code",
-      "effects": [{ "criterion": "3.3.8", "to": "S" }, { "criterion": "3.3.7", "to": "S" }]
+      "effort": 2,
+      "kind": "code",
+      "effects": [
+        {
+          "criterion": "3.3.8",
+          "to": "S"
+        },
+        {
+          "criterion": "3.3.7",
+          "to": "S"
+        }
+      ]
     },
     {
       "id": "input-purpose",
       "title": "Add autocomplete to personal fields and support both orientations",
       "detail": "autocomplete attributes on name, email and address fields, and no layout locked to portrait or landscape.",
-      "effort": 1, "kind": "code",
-      "effects": [{ "criterion": "1.3.5", "to": "S" }, { "criterion": "1.3.4", "to": "S" }]
+      "effort": 1,
+      "kind": "code",
+      "effects": [
+        {
+          "criterion": "1.3.5",
+          "to": "S"
+        },
+        {
+          "criterion": "1.3.4",
+          "to": "S"
+        }
+      ]
     },
     {
       "id": "reclassify",
       "title": "Re-rate isolated failures as Partially Supports",
       "detail": "Only where failures are confined to specific components rather than product-wide. A reporting decision, not a code change: document which components fail in the remarks.",
-      "effort": 1, "kind": "reporting",
+      "effort": 1,
+      "kind": "reporting",
       "effects": [
-        { "criterion": "1.3.1", "from": "DNS", "to": "PS" },
-        { "criterion": "4.1.2", "from": "DNS", "to": "PS" },
-        { "criterion": "2.1.1", "from": "DNS", "to": "PS" }
+        {
+          "criterion": "1.3.1",
+          "from": "DNS",
+          "to": "PS"
+        },
+        {
+          "criterion": "4.1.2",
+          "from": "DNS",
+          "to": "PS"
+        },
+        {
+          "criterion": "2.1.1",
+          "from": "DNS",
+          "to": "PS"
+        }
       ]
     },
     {
       "id": "publish-int",
       "title": "Publish your ACR in the INT edition",
       "detail": "The INT edition covers Section 508, EN 301 549 and WCAG in one report, so one document serves US, EU and other buyers. Needs the extra EN 301 549 clauses to be assessed.",
-      "effort": 2, "kind": "reporting",
-      "effects": [{ "acr": { "edition": "INT" } }]
+      "effort": 2,
+      "kind": "reporting",
+      "effects": [
+        {
+          "acr": {
+            "edition": "INT"
+          }
+        }
+      ]
     },
     {
       "id": "refresh-acr",
       "title": "Re-test against WCAG 2.2 and re-date your ACR",
       "detail": "Buyers often expect an ACR from the last 12 months, and WCAG 2.2 is the current version.",
-      "effort": 2, "kind": "reporting",
-      "effects": [{ "acr": { "wcagVersion": "2.2", "dateToday": true } }]
+      "effort": 2,
+      "kind": "reporting",
+      "effects": [
+        {
+          "acr": {
+            "wcagVersion": "2.2",
+            "dateToday": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "publish-statement",
+      "title": "Publish a current accessibility statement",
+      "detail": "Say which standard you test against (WCAG 2.2 AA), how far you meet it, the known issues and when they'll be fixed, and how people can report a problem or ask for another format. Date it and review it every year. It doesn't fix anything on the site, but it's what disabled people, regulators and journalists look for first.",
+      "effort": 1,
+      "kind": "reporting",
+      "effects": [
+        {
+          "statement": true
+        }
+      ]
     }
   ]
 }
